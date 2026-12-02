@@ -1,15 +1,6 @@
 {
   "status": "ok",
-  "checkedAt": "2026-12-01T06:02:32.049Z",
-  "posts": [
-    {
-      "id": "2127447440856957011",
-      "publishedAt": "2026-11-30T16:59:30.619Z",
-      "date": "2026-12-01",
-      "scope": "region",
-      "places": [],
-      "status": "remote"
-    }
-  ],
+  "checkedAt": "2026-12-02T02:07:54.620Z",
+  "posts": [],
   "provider": "ifttt"
 }
