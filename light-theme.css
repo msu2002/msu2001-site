@@ -6,3 +6,5 @@ html.light .saudi-card{background:#0e1c12b3!important;border:1px solid #c59b3f2e
 html.light .saudi-card-subtle{background:#0a140d80!important;border:1px solid #ffffff14!important}
 html.light #fxGuide .fx-bub{background:#10281a!important;color:#faf7f2!important}
 html.light #fxLoad{background:#08130b!important;color:#faf7f2!important}
+/* إلغاء المساعدين من الصفحة الرئيسية */
+#fxGuide,#fhd,#fhb,#fhp{display:none!important}
