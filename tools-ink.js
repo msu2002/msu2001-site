@@ -58,7 +58,7 @@ function qbPut(){if(!qbOk||document.getElementById(QB.id))return;var ref=documen
  var h=n.querySelector("h3"),p=n.querySelector("p"),v=n.querySelector(".ink-tile svg");if(!h||!p||!v)return;
  h.textContent=QB.t;p.textContent=QB.p;v.innerHTML=ICON["qr"];n.querySelector(".ink-tile").style.removeProperty("background");h.style.removeProperty("color");ref.after(n)}
 ICON["print"]='<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><rect x="7" y="14" width="10" height="6" rx="1"/><path d="M16.5 12h.01"/>';
-var MP={id:"frm-card13",u:"/moataz-print/",k:"معتز برنت",t:"معتز برنت: الطباعة من جوال المراجع",p:"ضع باركودًا على مكتبك، فيمسحه المراجع بجواله ويرسل صورًا أو PDF أو مستندًا مصوّرًا مباشرةً إلى حاسبك لتعاينه وتطبعه، بنقل مشفّر وبدون تثبيت ولا حساب ولا خادم تخزين."},mpOk=0,mpTried=0;
+var MP={id:"frm-card-mp",u:"/moataz-print/",k:"معتز برنت",t:"معتز برنت: الطباعة من جوال المراجع",p:"ضع باركودًا على مكتبك، فيمسحه المراجع بجواله ويرسل صورًا أو PDF أو مستندًا مصوّرًا مباشرةً إلى حاسبك لتعاينه وتطبعه، بنقل مشفّر وبدون تثبيت ولا حساب ولا خادم تخزين."},mpOk=0,mpTried=0;
 function mpCheck(){if(mpTried)return;mpTried=1;fetch(MP.u,{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(x){if(x.indexOf(MP.k)>-1){mpOk=1;apply()}}).catch(function(){})}
 function mpPut(){if(!mpOk||document.getElementById(MP.id))return;var ref=document.getElementById(QB.id)||document.getElementById(RZ.id)||document.getElementById(SF.id)||document.getElementById(SH.id)||document.getElementById(PS.id);if(!ref||!ref.getAttribute("data-ink"))return;
  var n=ref.cloneNode(true);n.id=MP.id;n.href=MP.u;n.setAttribute("data-ink","print");
