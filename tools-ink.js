@@ -68,7 +68,7 @@ function mpPut(){if(!mpOk||document.getElementById(MP.id))return;var ref=documen
 var CD={id:"frm-card12",u:"https://cloud.msu2001.com/",t:"خاص",p:"مساحة خاصة برقم سري: ارفع أي ملف، واحصل على رابط مختصر أو باركود للمشاركة."};
 ICON["cloud"]='<path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.6 4.7 4.7 0 0 1 17.5 18z"/><rect x="9.6" y="12.2" width="4.8" height="3.6" rx=".8"/><path d="M10.6 12.2v-1a1.4 1.4 0 0 1 2.8 0v1"/>';
 function cdPut(){if(document.getElementById(CD.id))return;var ref=document.getElementById(MP.id)||document.getElementById(QB.id)||document.getElementById(RZ.id)||document.getElementById(SF.id)||document.getElementById(PS.id);if(!ref||!ref.getAttribute("data-ink"))return;
- var n=ref.cloneNode(true);n.id=CD.id;n.href=CD.u;n.setAttribute("data-ink","cloud");n.setAttribute("rel","noopener");
+ var n=ref.cloneNode(true);n.id=CD.id;n.href=CD.u;var xa=n.querySelector(".ta-art");if(xa)xa.remove();n.classList.remove("ta-has");n.setAttribute("data-ink","cloud");n.setAttribute("rel","noopener");
  var h=n.querySelector("h3"),p=n.querySelector("p"),s=n.querySelector(".ink-tile svg");if(!h||!p||!s)return;
  h.textContent=CD.t;p.textContent="";p.style.display="none";s.innerHTML=ICON["cloud"];n.querySelector(".ink-tile").style.removeProperty("background");h.style.removeProperty("color");ref.after(n)}
 function apply(){
