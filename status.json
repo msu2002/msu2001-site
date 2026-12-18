@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-17T22:33:16.073Z",
+ "checkedAt": "2026-12-18T01:44:54.642Z",
  "sources": [
   {
    "id": "qassim",
@@ -21,9 +21,8 @@
    "id": "moe",
    "name": "وزارة التعليم",
    "url": "https://www.moe.gov.sa/",
-   "ok": true,
-   "status": 200,
-   "itemCount": 118
+   "ok": false,
+   "error": "fetch failed"
   }
  ],
  "candidates": [],
