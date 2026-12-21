@@ -108,6 +108,11 @@ details summary{cursor:pointer;color:var(--pri);font-size:13.5px;margin-top:10px
     <h2><i>★</i> نماذج جاهزة (30 تصميماً)</h2>
     <p class="hint">اختر نموذجاً فتُكتب الأسماء والصفوف والنقاط فوق خطوطه. كلمات «الطالب» و«الصف» و«مسؤول النظام» و«نقطة» جزء من التصميم نفسه.</p>
     <div id="tplGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0"></div>
+    <div id="tplEBox">
+      <h3 style="font-size:14px;margin:12px 0 4px">نماذج التعليم — كل النصوص قابلة للتعديل</h3>
+      <p class="hint">في هذه النماذج تُكتب «الطالب» و«الصف» و«مسؤول النظام» و«نقطة» واسم المدرسة بالخطوط التي تختارها. <a href="tpl/e/Education-Editable.pptx" download>تحميل ملف PowerPoint قابل للتعديل</a></p>
+      <div id="tplGridE" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0"></div>
+    </div>
     <button type="button" id="tplNone" style="width:100%">بدون نموذج (التصميم الأصلي)</button>
   </section>
 
@@ -422,7 +427,7 @@ function dots(ctx,x0,x1,y,col){
 }
 const TP={"01":[406,524,690,590,480,684,"#0b4a3e",30,4],"02":[420,552,680,580,458,756,"#064a43",34,5],"03":[402,536,520,440,458,756,"#16324b",40,12],"04":[400,530,500,420,458,756,"#5d3d36",40,12],"05":[418,550,680,590,458,756,"#403d4f",34,5],"06":[420,552,680,580,458,756,"#1d483a",34,5],"07":[404,536,520,440,458,756,"#2b4a5b",40,12],"08":[400,530,500,420,458,756,"#63273b",40,12],"09":[418,550,680,590,458,756,"#0f4543",34,5],"10":[424,554,676,570,458,756,"#2f3957",34,5],"11":[404,536,520,440,458,756,"#2e5246",40,12],"12":[400,530,505,420,458,756,"#243d4c",40,12],"13":[418,550,680,590,458,756,"#694530",34,5],"14":[420,552,680,580,458,756,"#18464e",34,5],"15":[404,536,520,440,458,756,"#633a4a",40,12],"16":[400,530,500,420,458,756,"#2f483f",40,12],"17":[418,550,680,590,458,756,"#103f57",34,5],"18":[420,552,680,580,458,756,"#4f3c32",34,5],"19":[402,536,520,440,458,756,"#114b49",40,12],"20":[400,530,500,420,458,756,"#1c323f",40,12],"21":[566,694,500,400,424,832,"#0c382e",38,12],"22":[566,694,500,400,424,832,"#112840",38,12],"23":[566,694,500,400,424,832,"#491f2d",38,12],"24":[566,694,500,400,424,832,"#113f48",38,12],"25":[566,694,500,400,424,832,"#2b3238",38,12],"26":[566,694,500,400,424,832,"#1e4130",38,12],"27":[566,694,500,400,424,832,"#1a2e50",38,12],"28":[566,694,500,400,424,832,"#493428",38,12],"29":[566,694,500,400,424,832,"#164240",38,12],"30":[566,694,500,400,424,832,"#20273b",38,12]};
 const TIMG={};
-function loadTpl(n){return new Promise(res=>{if(!n||TIMG[n]){res(TIMG[n]);return;}const i=new Image();i.onload=()=>{TIMG[n]=i;res(i);};i.onerror=()=>res(null);i.src="tpl/"+n+".webp";});}
+function loadTpl(n){return new Promise(res=>{if(!n||TIMG[n]){res(TIMG[n]);return;}const i=new Image();i.onload=()=>{TIMG[n]=i;res(i);};i.onerror=()=>res(null);i.src=n[0]==="e"?"tpl/e/"+n.slice(1)+".webp":"tpl/"+n+".webp";});}
 function drawTpl(ctx,k,st,c){
   const P=TP[S.tpl],im=TIMG[S.tpl];
   ctx.setTransform(k,0,0,k,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
@@ -445,8 +450,29 @@ function drawTpl(ctx,k,st,c){
   if(S.showPts&&S.ptsVal){ctx.textAlign="center";ctx.textBaseline="middle";setFont(ctx,S.fontLabel,36,true);ctx.fillStyle=P[6];ctx.fillText(S.ptsVal,P[4],P[5]);}
   drawExtras(ctx,st,c);
 }
+function drawTplE(ctx,k,st,c){
+  const im=TIMG[S.tpl],col="#154f53";
+  ctx.setTransform(k,0,0,k,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(im,0,0,W,H);
+  ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=col;
+  if(S.school&&S.school.trim()){const ss=fitSize(ctx,S.school,S.fontSchool,Math.round(46*S.schoolScale/100),true,560,.5);setFont(ctx,S.fontSchool,ss,true);ctx.fillText(S.school,384,255);}
+  setFont(ctx,S.fontLabel,40,S.labelBold);
+  ctx.fillText(S.lblName,600,361);ctx.fillText(S.lblCls,600,472);
+  const sz=Math.round(40*S.nameScale/100);
+  [[st&&st.name,sz,352],[st&&st.cls,Math.round(sz*.95),463]].forEach(([t,s0,y])=>{
+    if(!t)return;const s=fitSize(ctx,t,S.fontName,s0,S.nameBold,380,.5);
+    setFont(ctx,S.fontName,s,S.nameBold);ctx.fillText(t,310,y);
+  });
+  if(S.showRole){
+    if(S.roleTitle.trim()){const rs=fitSize(ctx,S.roleTitle,S.fontRole,Math.round(50*S.roleScale/100),true,390,.5);setFont(ctx,S.fontRole,rs,true);ctx.fillText(S.roleTitle,384,612);}
+    if(S.showPts){const v=S.ptsVal?S.ptsVal:"\u00A0".repeat(14);setFont(ctx,S.fontLabel,40,S.labelBold);ctx.fillText("( "+v+" ) "+S.ptsWord,384,704);}
+  }
+  drawExtras(ctx,st,c);
+}
 function drawCard(ctx,k,st){
   const c=colorsFor(st);
+  if(S.tpl&&S.tpl[0]==="e"&&TIMG[S.tpl]){drawTplE(ctx,k,st,c);return;}
   if(S.tpl&&TP[S.tpl]&&TIMG[S.tpl]){drawTpl(ctx,k,st,c);return;}
   ctx.setTransform(k,0,0,k,0,0);
   ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
@@ -639,16 +665,19 @@ function blankVis(){$("copiesBox").style.display=S.blank?"":"none";}
 function roleVis(){$("roleBox").style.display=S.showRole?"":"none";}
 
 function tplUI(){
-  const g=$("tplGrid");let bad=0;
-  Object.keys(TP).forEach(n=>{
-    const b=document.createElement("button");b.type="button";b.dataset.n=n;b.style.cssText="padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#fff;line-height:0";
-    const im=new Image();im.loading="lazy";im.alt="نموذج "+n;im.style.cssText="width:100%;display:block";im.src="tpl/t/"+n+".webp";
-    im.onerror=()=>{if(++bad===1)$("tplGrid").parentNode.style.display="none";};
-    b.appendChild(im);
-    b.onclick=async()=>{S.tpl=n;await loadTpl(n);mark();refresh();};
-    g.appendChild(b);
-  });
-  function mark(){g.querySelectorAll("button").forEach(b=>{b.style.borderColor=b.dataset.n===S.tpl?"#0b6b4b":"transparent";});}
+  function mark(){document.querySelectorAll("#tplGrid button,#tplGridE button").forEach(b=>{b.style.borderColor=b.dataset.n===S.tpl?"#0b6b4b":"transparent";});}
+  function build(gridId,keys,thumb,hideEl){
+    const g=$(gridId);
+    keys.forEach(n=>{
+      const b=document.createElement("button");b.type="button";b.dataset.n=n;b.style.cssText="padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#fff;line-height:0";
+      const im=new Image();im.loading="lazy";im.alt="نموذج "+n;im.style.cssText="width:100%;display:block";im.src=thumb(n);
+      im.onerror=()=>{hideEl.style.display="none";};
+      b.appendChild(im);b.onclick=async()=>{S.tpl=n;await loadTpl(n);mark();refresh();};g.appendChild(b);
+    });
+  }
+  const eKeys=[];for(let i=1;i<=30;i++)eKeys.push("e"+String(i).padStart(2,"0"));
+  build("tplGrid",Object.keys(TP),n=>"tpl/t/"+n+".webp",$("tplGrid"));
+  build("tplGridE",eKeys,n=>"tpl/e/t/"+n.slice(1)+".webp",$("tplEBox"));
   $("tplNone").onclick=()=>{S.tpl="";mark();refresh();};
   mark();if(S.tpl)loadTpl(S.tpl).then(refresh);
 }
