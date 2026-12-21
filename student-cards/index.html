@@ -429,6 +429,14 @@ function drawTpl(ctx,k,st,c){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   ctx.drawImage(im,0,0,W,H);
   ctx.direction="rtl";ctx.textBaseline="alphabetic";ctx.textAlign="right";
+  if(S.school&&S.school.trim()){
+    const sy=P[0]>500?252:234;let lum=255;
+    try{const dd=ctx.getImageData(Math.round(200*k),Math.round((sy-12)*k),Math.round(370*k),Math.max(1,Math.round(24*k))).data;let s=0;for(let q=0;q<dd.length;q+=4)s+=.3*dd[q]+.59*dd[q+1]+.11*dd[q+2];lum=s/(dd.length/4);}catch(e){}
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    const ss=fitSize(ctx,S.school,S.fontSchool,Math.round(46*S.schoolScale/100),true,560,.5);
+    setFont(ctx,S.fontSchool,ss,true);ctx.fillStyle=lum<120?"#fff":P[6];ctx.fillText(S.school,384,sy);
+    ctx.textAlign="right";ctx.textBaseline="alphabetic";
+  }
   const sz=Math.round(P[7]*S.nameScale/100);
   [[P[0],st&&st.name,sz],[P[1],st&&st.cls,Math.round(sz*.95)]].forEach(([ly,t,s0])=>{
     if(!t)return;const s=fitSize(ctx,t,S.fontName,s0,S.nameBold,P[3],.5);
