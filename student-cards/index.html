@@ -167,7 +167,7 @@ details summary{cursor:pointer;color:var(--pri);font-size:13.5px;margin-top:10px
       <div class="chk"><input type="checkbox" id="qrOn"><label for="qrOn">إظهار رمز الطالب على البطاقة</label></div>
       <label class="f" for="qrType">نوع الرمز</label>
       <select id="qrType"><option value="qr">رمز QR</option><option value="bar">باركود (Code 128)</option></select>
-      <p class="hint">اكتب الرقم كعمود ثالث في القائمة: الاسم، الصف، الرقم.</p>
+      <label class="f" for="qNo">رقم الطالب (لبطاقة واحدة)</label><input type="text" id="qNo" placeholder="مثال: 1234567" inputmode="numeric" dir="ltr"><p class="hint">اكتب الرقم هنا لبطاقة واحدة، أو كعمود ثالث في القائمة لعدة طلاب: الاسم، الصف، الرقم. بدون رقم لا يظهر الرمز.</p>
     </details>
     <details>
       <summary>صورة الطالب</summary>
@@ -579,10 +579,10 @@ function extrasInit(){
   [["schoolScale","schoolScaleV"],["roleScale","roleScaleV"]].forEach(([id,v])=>{
     const e=$(id);e.value=S[id];$(v).textContent=S[id]+"%";e.oninput=()=>{S[id]=+e.value;$(v).textContent=e.value+"%";refresh();};
   });
-  const qn=$("qName"),qc=$("qCls");
-  const first=parseList(S.list)[0];if(first&&parseList(S.list).length===1){qn.value=first.name;qc.value=first.cls;}
-  const qs=()=>{const l=qn.value.trim()?(qn.value.trim()+"، "+qc.value.trim()):"";S.list=l;$("list").value=l;cur=0;refresh();};
-  qn.oninput=qs;qc.oninput=qs;
+  const qn=$("qName"),qc=$("qCls"),qno=$("qNo");
+  const first=parseList(S.list)[0];if(first&&parseList(S.list).length===1){qn.value=first.name;qc.value=first.cls;qno.value=first.no||"";}
+  const qs=()=>{const l=qn.value.trim()?(qn.value.trim()+"، "+qc.value.trim()+(qno.value.trim()?"، "+qno.value.trim():"")):"";S.list=l;$("list").value=l;cur=0;refresh();};
+  qn.oninput=qs;qc.oninput=qs;qno.oninput=qs;
   const q=$("qrType");q.value=S.qrType;q.onchange=()=>{S.qrType=q.value;refresh();};
   $("photosMulti").onchange=async e=>{for(const f of e.target.files){const im=await loadImg(f);if(im)PH[normKey(f.name)]=im;}S.photoOn=true;$("photoOn").checked=true;refresh();msg("تم تحميل "+e.target.files.length+" صورة.");};
   $("photoAll").onchange=async e=>{const f=e.target.files[0];if(f){PH_ALL=await loadImg(f);S.photoOn=true;$("photoOn").checked=true;refresh();}};
