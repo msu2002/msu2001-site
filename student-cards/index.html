@@ -207,6 +207,7 @@ details summary{cursor:pointer;color:var(--pri);font-size:13.5px;margin-top:10px
 
 <aside class="stage">
   <div class="view"><canvas id="cv" width="768" height="1123" aria-label="معاينة البطاقة"></canvas></div>
+  <div class="nav" id="sideBox" style="display:none;margin:8px 0"><button id="sideF" type="button">الوجه الأمامي</button><button id="sideB" type="button">ظهر البطاقة</button></div>
   <div class="nav">
     <button id="prev" type="button">‹ السابق</button>
     <span class="cnt" id="idx"></span>
@@ -333,7 +334,7 @@ const DEF={
 let S=JSON.parse(JSON.stringify(DEF));
 try{const t=localStorage.getItem("fs_cards_v4");if(t)S=Object.assign(S,JSON.parse(t));}catch(e){}
 S.lblName=DEF.lblName;S.lblCls=DEF.lblCls;
-let cur=0,fontTarget="fontName";
+let cur=0,fontTarget="fontName",side="front";
 const $=id=>document.getElementById(id);
 const BG=new Image();let bgReady=new Promise(res=>{BG.onload=res;BG.onerror=res;});BG.src=BG_SRC;
 
@@ -528,7 +529,10 @@ async function preview(){
   const tok=++renderTok;await ensureFonts();if(tok!==renderTok)return;
   const a=students();if(cur>=a.length)cur=Math.max(0,a.length-1);
   const st=a[cur]||{name:"",cls:S.defCls||"",no:""};
-  drawCard($("cv").getContext("2d"),1,st);
+  const showBack=S.backOn&&side==="back";if(!S.backOn)side="front";
+  if(showBack)drawBack($("cv").getContext("2d"),1);else drawCard($("cv").getContext("2d"),1,st);
+  $("sideBox").style.display=S.backOn?"flex":"none";
+  $("sideF").style.cssText=showBack?"":"background:#0b6b4b;color:#fff;font-weight:700";$("sideB").style.cssText=showBack?"background:#0b6b4b;color:#fff;font-weight:700":"";
   $("idx").textContent=a.length?("الطالب "+(cur+1)+" من "+a.length):"لا توجد أسماء";
   $("count").textContent=a.length?("عدد الطلاب: "+a.length):"";
 }
@@ -611,6 +615,9 @@ function init(){
   document.querySelectorAll("#fontTarget button").forEach(b=>b.onclick=()=>{
     fontTarget=b.dataset.t;document.querySelectorAll("#fontTarget button").forEach(x=>x.classList.toggle("on",x===b));markFonts();
   });
+  $("sideF").onclick=()=>{side="front";preview();};$("sideB").onclick=()=>{side="back";preview();};
+  ["backTitle","backText"].forEach(id=>$(id).addEventListener("input",()=>{side="back";}));
+  $("backOn").addEventListener("change",()=>{if($("backOn").checked)side="back";});
   $("prev").onclick=()=>{const n=students().length;if(n){cur=(cur-1+n)%n;preview();}};
   $("next").onclick=()=>{const n=students().length;if(n){cur=(cur+1)%n;preview();}};
   $("btnClear").onclick=()=>{S.list="";$("list").value="";cur=0;refresh();};
