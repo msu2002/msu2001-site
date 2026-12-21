@@ -92,7 +92,7 @@ details summary{cursor:pointer;color:var(--pri);font-size:13.5px;margin-top:10px
       <div class="grow"><label class="f" for="qCls">الصف</label><input type="text" id="qCls" placeholder="مثال: ثالث ( أ )"></div>
     </div>
     <label class="f" for="list">أو اكتب عدة طلاب، كل طالب في سطر: الاسم ثم الصف (افصل بينهما بفاصلة أو Tab)</label>
-    <textarea id="list" placeholder="حمد سعد الطاسان، سادس ( ب )&#10;محمد خالد العتيبي، أول ( أ )"></textarea>
+    <textarea id="list" placeholder="فهد بن عبدالله، سادس ( ب )&#10;محمد خالد العتيبي، أول ( أ )"></textarea>
     <div class="row" style="margin-top:8px">
       <button id="btnFile" type="button">استيراد ملف CSV / TXT</button>
       <input id="file" type="file" accept=".csv,.txt,text/plain,text/csv" hidden>
@@ -328,7 +328,7 @@ const DEF={
  showRole:true,roleTitle:"مسؤول النظام",showPts:true,ptsWord:"نقطة",ptsVal:"",
  fontName:"Almarai",fontSchool:"Cairo",fontLabel:"Almarai",nameBold:true,nameScale:100,
  theme:"green",auto:false,colors:Object.assign({},THEMES.green),defCls:"",
- list:"حمد سعد الطاسان، سادس ( ب )"
+ list:"فهد بن عبدالله، سادس ( ب )"
 };
 let S=JSON.parse(JSON.stringify(DEF));
 try{const t=localStorage.getItem("fs_cards_v4");if(t)S=Object.assign(S,JSON.parse(t));}catch(e){}
