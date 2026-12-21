@@ -7,7 +7,7 @@
 <meta name="description" content="أداة مجانية لتصميم بطاقات الطلاب بمقاس 6.5 × 9.5 سم: خطوط وألوان متعددة، قائمة أسماء، وتصدير PDF جاهز للطباعة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Tajawal:wght@400;700&family=Almarai:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;700&family=Reem+Kufi+Fun:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@400;700&family=Changa:wght@400;700&family=Lalezar&family=Markazi+Text:wght@400;700&family=Mada:wght@400;700&family=Readex+Pro:wght@400;700&family=Lemonada:wght@400;700&family=Kufam:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;700&family=Harmattan:wght@400;700&family=Scheherazade+New:wght@400;700&family=Katibeh&family=Rakkas&family=Vibes&family=Jomhuria&family=Blaka&family=Lateef:wght@400;700&family=Mirza:wght@400;700&family=Marhey:wght@400;700&family=Rubik:wght@400;700&family=Alexandria:wght@400;700&family=Zain:wght@400;700&family=Qahiri&family=Vazirmatn:wght@400;700&family=Playpen+Sans+Arabic:wght@400;700&family=Beiruti:wght@400;700&family=Ruwudu:wght@400;700&family=Fustat:wght@400;700&family=Cairo+Play:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Tajawal:wght@400;700&family=Almarai:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;700&family=Reem+Kufi+Fun:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@400;700&family=Changa:wght@400;700&family=Lalezar&family=Markazi+Text:wght@400;700&family=Mada:wght@400;700&family=Readex+Pro:wght@400;700&family=Lemonada:wght@400;700&family=Kufam:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;700&family=Harmattan:wght@400;700&family=Scheherazade+New:wght@400;700&family=Katibeh&family=Rakkas&family=Vibes&family=Jomhuria&family=Blaka&family=Lateef:wght@400;700&family=Mirza:wght@400;700&family=Marhey:wght@400;700&family=Rubik:wght@400;700&family=Alexandria:wght@400;700&family=Zain:wght@400;700&family=Qahiri&family=Vazirmatn:wght@400;700&family=Playpen+Sans+Arabic:wght@400;700&family=Beiruti:wght@400;700&family=Ruwudu:wght@400;700&family=Fustat:wght@400;700&family=Cairo+Play:wght@400;700&family=Alkalami&family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;700&family=Gulzar&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
@@ -309,9 +309,20 @@ const FONTS=[
  ["Beiruti","بيروتي"],
  ["Ruwudu","رودو"],
  ["Fustat","الفسطاط"],
- ["Cairo Play","القاهرة بلاي"]
+ ["Cairo Play","القاهرة بلاي"],
+ ["Alkalami","الكلامي"],["Amiri Quran","أميري قرآن"],["Noto Nastaliq Urdu","نوتو نستعليق"],["Gulzar","جلزار"]
 ];
 
+/* خطوط النظام العربية الاحترافية: تظهر فقط إن كانت مثبّتة على جهازك */
+(function(){
+  const SYS=[["Geeza Pro","جيزة برو"],["Al Bayan","البيان"],["Baghdad","بغداد"],["Damascus","دمشق"],["DecoType Naskh","ديكوتايب نسخ"],["Diwan Kufi","ديوان كوفي"],["Diwan Thuluth","ديوان ثلث"],["KufiStandardGK","كوفي ستاندرد"],["Muna","منى"],["Nadeem","نديم"],["Farah","فرح"],["Waseem","وسيم"],["Al Nile","النيل"],["Al Tarikh","التاريخ"],["Sana","سنا"],["Farisi","فارسي"],["Mishafi","مصحفي"],["Sakkal Majalla","سكّال مجلة"],["Traditional Arabic","Traditional Arabic"],["Simplified Arabic","Simplified Arabic"],["Arabic Typesetting","Arabic Typesetting"],["Dubai","دبي"],["Segoe UI","Segoe UI"],["Tahoma","تاهوما"]];
+  try{
+    const c=document.createElement("canvas").getContext("2d"),t="حمد سعد الطاسان";
+    const wd=(f,fb)=>{c.font='40px "'+f+'",'+fb;return c.measureText(t).width;};
+    const bm=wd("zz_none","monospace"),bs=wd("zz_none","serif");
+    SYS.forEach(([f,n])=>{if(Math.abs(wd(f,"monospace")-bm)>1||Math.abs(wd(f,"serif")-bs)>1)FONTS.push([f,n+" ★"]);});
+  }catch(e){}
+})();
 const DEF={
  school:"",blank:false,copies:9,fontRole:"Cairo",schoolScale:100,roleScale:100,labelBold:true,qrOn:false,qrType:"qr",photoOn:false,logoOn:false,backOn:false,backTitle:"قواعد وإرشادات",backText:"أحافظ على بطاقتي وأحملها دائماً.\nأحترم المعلمين وزملائي.\nألتزم بأنظمة المدرسة.",bleed:false,lblName:"الطالب /",lblCls:"الصف /",
  showRole:true,roleTitle:"مسؤول النظام",showPts:true,ptsWord:"نقطة",ptsVal:"",
