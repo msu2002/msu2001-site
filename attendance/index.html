@@ -412,8 +412,9 @@ function saveSoon(){clearTimeout(dirT);dirT=setTimeout(()=>saveAll(false),20000)
 setInterval(()=>{if(dirH)saveAll(false)},600000);
 
 /* ---------- boot ---------- */
-function showDash(){$("home").classList.add("hide");$("dash").classList.remove("hide");loadSet();tick();render();wake();startPeer();dirInit()}
-function showScan(){$("home").classList.add("hide");$("scan").classList.remove("hide");const c=(location.hash.match(/s=(\d{6})/)||[])[1]||LS.get("fs_att_scode",null);if(c){$("cIn").value=c;if(location.hash.includes("s=")){connectScanner(c)}}}
+function showDash(){LS.set("fs_att_role","dash");$("home").classList.add("hide");$("dash").classList.remove("hide");loadSet();tick();render();wake();startPeer();dirInit()}
+function showScan(auto){LS.set("fs_att_role","scan");$("home").classList.add("hide");$("scan").classList.remove("hide");const c=(location.hash.match(/s=(\d{6})/)||[])[1]||LS.get("fs_att_scode",null);if(c){$("cIn").value=c;if(auto===true||location.hash.includes("s=")){connectScanner(c)}}}
 $("goDash").onclick=showDash;$("goScan").onclick=showScan;
-if(/s=\d{6}/.test(location.hash))showScan();
+(function(){const b=document.createElement("a");b.id="chRole";b.textContent="⇄ تغيير الدور";b.style.cssText="position:fixed;bottom:8px;left:8px;font-size:12px;color:#7f9a8b;background:#0c1d14cc;border:1px solid #1d3a2a;border-radius:20px;padding:5px 12px;cursor:pointer;z-index:50";b.onclick=()=>{LS.set("fs_att_role","");location.hash="";location.reload()};document.body.appendChild(b);const st=document.createElement("style");st.textContent="body.tv #chRole{display:none}";document.head.appendChild(st)})();
+if(/s=\d{6}/.test(location.hash))showScan();else{const r=LS.get("fs_att_role","");if(r==="dash")showDash();else if(r==="scan")showScan(true)}
 </script></body></html>
