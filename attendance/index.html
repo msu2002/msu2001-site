@@ -342,15 +342,15 @@ let sp=null,sc=null,queue=LS.get("fs_att_q",[]),pend={},stream=null,det=null,las
 function setRes(txt,sub,color){const r=$("res");r.style.borderColor=color||"var(--line)";r.style.background=color?color+"22":"var(--card)";r.innerHTML=txt+(sub?"<small>"+sub+"</small>":"")}
 function sNet(){$("sConn").textContent=sc&&sc.open?"✅ متصل بالمدير":"⏳ غير متصل";$("sQ").textContent=queue.length?("بانتظار الإرسال: "+queue.length):""}
 async function connectScanner(code){
-  LS.set("fs_att_scode",code);$("cnBox").classList.add("hide");$("scBox").classList.remove("hide");wake();startCam();
+  let shown=false;const reveal=()=>{if(shown)return;shown=true;LS.set("fs_att_scode",code);$("cnBox").classList.add("hide");$("scBox").classList.remove("hide");wake();startCam()};const cm=$("cMsg")||(()=>{const d=document.createElement("div");d.id="cMsg";d.style.cssText="margin-top:10px;color:#f1c40f;font-size:14px";$("cnBox").appendChild(d);return d})();cm.textContent="⏳ جارٍ التحقق من الرمز…";
   const cfg=await turnCfg(Object.assign({},PEER));
   function go(){try{sp&&sp.destroy()}catch(e){}
     sp=new Peer(undefined,cfg);
     sp.on("open",()=>{sc=sp.connect("fsa-"+code,{reliable:true});
-      sc.on("open",()=>{sNet();sendHi();flush()});
+      sc.on("open",()=>{reveal();sNet();sendHi();flush()});
       sc.on("data",m=>{if(m.type==="res")onRes(m);else if(m.type==="stats"){const c=m.c;$("sSt").textContent="حاضر "+(c.early+c.present)+" • متأخر "+c.late+" • لم يُسجَّل "+c.pending}else if(m.type==="sr"){$("sres").innerHTML=(m.items||[]).map(x=>`<button class="btn" data-no="${esc(x.no)}">${esc(x.name)} — ${esc(x.cls)}</button>`).join("")||'<div style="color:var(--mut)">لا نتائج</div>'}else if(m.type==="hello"&&m.school)document.title=m.school});
       sc.on("close",()=>{sNet();setTimeout(go,3000)});sc.on("error",()=>{sNet();setTimeout(go,4000)})});
-    sp.on("error",e=>{sNet();setTimeout(go,5000)});
+    sp.on("error",e=>{if(!shown){if(e&&e.type==="peer-unavailable"){cm.textContent="❌ الرمز غير صحيح أو شاشة المدير غير متصلة. تأكد من الرمز الظاهر على شاشة المدير.";LS.set("fs_att_scode","");try{sp.destroy()}catch(_){}return}cm.textContent="⚠️ تعذّر الاتصال، جارٍ إعادة المحاولة…"}sNet();setTimeout(go,5000)});
     sp.on("disconnected",()=>{try{sp.reconnect()}catch(e){}})}
   go();setInterval(sNet,2000)}
 function send(item){if(sc&&sc.open){try{sc.send({type:"scan",id:item.id,no:item.no,ts:item.ts,mode:item.mode,g:item.g});pend[item.id]=item;return true}catch(e){}}return false}
