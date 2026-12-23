@@ -9,7 +9,7 @@ var css='.ta-has{position:relative;overflow:hidden}'+
 '.light .ta-art,[data-theme=light] .ta-art{filter:brightness(.38) saturate(1.5);opacity:.55}'+
 '@media(max-width:640px){.ta-art{width:36%;opacity:.5}.ta-has .flex-1{max-width:100%}}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-function run(){var cs=document.querySelectorAll('#tools .saudi-card[data-ink]');for(var i=0;i<cs.length;i++){var c=cs[i],k=c.getAttribute('data-ink');if(!A[k]||c.querySelector('.ta-art'))continue;c.classList.add('ta-has');var d=document.createElement('div');d.className='ta-art';d.setAttribute('aria-hidden','true');d.style.backgroundImage='url(data:image/webp;base64,'+A[k]+')';c.insertBefore(d,c.firstChild)}}
+function run(){var cs=document.querySelectorAll('#tools .saudi-card[data-ink]');for(var i=0;i<cs.length;i++){var c=cs[i],k=c.getAttribute('data-ink');if(!A[k])continue;var e=c.querySelector('.ta-art');if(e&&e.getAttribute('data-k')===k)continue;if(e)e.remove();c.classList.add('ta-has');var d=document.createElement('div');d.className='ta-art';d.setAttribute('data-k',k);d.setAttribute('aria-hidden','true');d.style.backgroundImage='url(data:image/webp;base64,'+A[k]+')';c.insertBefore(d,c.firstChild)}}
 var t=null;function sch(){clearTimeout(t);t=setTimeout(run,120)}
 run();var n=0,iv=setInterval(function(){run();if(++n>40)clearInterval(iv)},500);
 try{new MutationObserver(sch).observe(document.body,{childList:true,subtree:true})}catch(e){}
