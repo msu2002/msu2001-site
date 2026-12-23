@@ -72,6 +72,12 @@ function scPut(){if(!scOk||document.getElementById(SC.id))return;var ref=documen
  var n=ref.cloneNode(true);n.id=SC.id;n.href=SC.u;n.setAttribute("data-ink","print");
  var h=n.querySelector("h3"),p=n.querySelector("p"),v=n.querySelector(".ink-tile svg");if(!h||!p||!v)return;
  h.textContent=SC.t;p.textContent=SC.p;var dd=document.createElement("p");dd.className="sc-dedic";dd.textContent="إهداء إلى الزميل / عبدالرحمن بن عبدالله الصويان";dd.style.cssText="margin-top:8px;font-size:12px;font-weight:700;color:#E8C87A";p.after(dd);v.setAttribute("viewBox","0 0 24 24");v.removeAttribute("fill");v.innerHTML='<image href="data:image/webp;base64,'+SCB+'" x="0" y="0" width="24" height="24"/>';var ta=n.querySelector(".ta-art");if(!ta){ta=document.createElement("div");ta.className="ta-art";ta.setAttribute("aria-hidden","true");n.insertBefore(ta,n.firstChild)}n.classList.add("ta-has");ta.style.backgroundImage="url(data:image/webp;base64,"+SCB+")";n.querySelector(".ink-tile").style.removeProperty("background");h.style.removeProperty("color");ref.after(n)}
+var AT={id:"frm-att",u:"/attendance/",k:"تحضير الطلاب",t:"تحضير الطلاب",p:"حضور وانصراف الطلاب بمسح باركود أو QR من الجوال، وشاشة مباشرة للمدير بجداول الحاضر والمتأخر والغائب بعذر وبدون عذر، وتقارير يومية وأسبوعية وشهرية تُحفظ تلقائياً في Google Drive."},atOk=0,atTried=0,ATI="/attendance/icon.webp?v=1";
+function atCheck(){if(atTried)return;atTried=1;fetch(AT.u,{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(x){if(x.indexOf(AT.k)>-1){atOk=1;apply()}}).catch(function(){})}
+function atPut(){if(!atOk||document.getElementById(AT.id))return;var ref=document.getElementById(SC.id)||document.getElementById(MP.id)||document.getElementById(QB.id);if(!ref||!ref.getAttribute("data-ink"))return;
+ var n=ref.cloneNode(true);n.id=AT.id;n.href=AT.u;n.setAttribute("data-ink","print");
+ var h=n.querySelector("h3"),p=n.querySelector("p"),v=n.querySelector(".ink-tile svg");if(!h||!p||!v)return;
+ h.textContent=AT.t;p.textContent=AT.p;var dd=n.querySelector(".sc-dedic");if(dd)dd.remove();v.setAttribute("viewBox","0 0 24 24");v.removeAttribute("fill");v.innerHTML='<image href="'+ATI+'" x="0" y="0" width="24" height="24"/>';var ta=n.querySelector(".ta-art");if(!ta){ta=document.createElement("div");ta.className="ta-art";ta.setAttribute("aria-hidden","true");n.insertBefore(ta,n.firstChild)}n.classList.add("ta-has");ta.style.backgroundImage="url("+ATI+")";n.querySelector(".ink-tile").style.removeProperty("background");h.style.removeProperty("color");var first=ref.parentNode.querySelector("a[data-ink]");ref.parentNode.insertBefore(n,first||ref)}
 var CD={id:"frm-card12",u:"https://cloud.msu2001.com/",t:"خاص",p:"مساحة خاصة برقم سري: ارفع أي ملف، واحصل على رابط مختصر أو باركود للمشاركة."};
 ICON["cloud"]='<path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.6 4.7 4.7 0 0 1 17.5 18z"/><rect x="9.6" y="12.2" width="4.8" height="3.6" rx=".8"/><path d="M10.6 12.2v-1a1.4 1.4 0 0 1 2.8 0v1"/>';
 function cdPut(){if(document.getElementById(CD.id))return;var ref=document.getElementById(SC.id)||document.getElementById(MP.id)||document.getElementById(QB.id)||document.getElementById(RZ.id)||document.getElementById(SF.id)||document.getElementById(PS.id);if(!ref||!ref.getAttribute("data-ink"))return;
@@ -89,7 +95,7 @@ function apply(){
   var old=a.firstElementChild;if(old&&old.tagName==='DIV'&&!old.classList.contains('flex-1'))old.classList.add('ink-old');
   var t=document.createElement('div');t.className='ink-tile';t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';
   a.insertBefore(t,a.firstChild)});
- if(any)s.classList.add('ink-grid');psCheck();psPut(s);sfCheck();sfPut();rzCheck();rzPut();qbCheck();qbPut();mpCheck();mpPut();scCheck();scPut();cdPut()}
+ if(any)s.classList.add('ink-grid');psCheck();psPut(s);sfCheck();sfPut();rzCheck();rzPut();qbCheck();qbPut();mpCheck();mpPut();scCheck();scPut();atCheck();atPut();cdPut()}
 apply();
 new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
 })();
