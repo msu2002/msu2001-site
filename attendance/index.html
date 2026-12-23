@@ -225,6 +225,7 @@ function winAlert(t){beep(880,.15);setTimeout(()=>beep(880,.15),250);setTimeout(
   d.textContent=t;clearTimeout(d._t);d._t=setTimeout(()=>d.remove(),30000);
   try{window.fsNotify&&window.fsNotify("تنبيه وقت التحضير",t)}catch(e){}
   try{if(window.Notification&&Notification.permission==="granted"&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))new Notification("تحضير الطلاب",{body:t})}catch(e){}}
+function winRotate(){const c=String(Math.floor(100000+Math.random()*900000));LS.set("fs_att_code",c);try{conns.forEach(x=>{try{x.close()}catch(e){}});conns=[];if(peer)startPeer()}catch(e){}return c}
 function winTick(){const p=$("winPill");if(!p)return;const st=winState();let txt;
   if(st==="free")txt="⏱ التحضير: مفتوح بدون توقيت";
   else if(st==="pending")txt="⏱ يبدأ التحضير بعد "+winFmt(win.start-Date.now());
@@ -234,6 +235,7 @@ function winTick(){const p=$("winPill");if(!p)return;const st=winState();let txt
   $("winPlus").classList.toggle("hide",!win);$("winEnd").classList.toggle("hide",!(st==="open"||st==="pending"));
   if(winWas!==null&&winWas!==st){if(st==="closed"||st==="pending")winKick();if(st==="open")beep(880,.15)}
   winWas=st;
+  if(st==="closed"&&win&&!win.rotated&&LS.get("fs_att_rot",false)){win.rotated=true;winSave();const nc=winRotate();winAlert("🔑 انتهى وقت التحضير وتغيّر كود الاتصال إلى "+nc+" — الكود القديم لم يعد يعمل")}
   if(st==="open"){const left=win.end-Date.now();if(left<=300000&&winWarn!==win.end){winWarn=win.end;winAlert("⏰ ينتهي وقت التحضير بعد "+winFmt(left)+" — اضغط «+15 دقيقة» للتمديد")}}}
 function winSet(start,mins){win={start:start,end:start+mins*60000};winWarn=0;winSave();winTick()}
 function winPanel(){
@@ -245,8 +247,9 @@ function winPanel(){
    +'<div style="'+lb+'">المدة</div><div class="row" id="wDur" style="margin:0"><button class="btn" data-m="30">30 دقيقة</button><button class="btn act" data-m="60">ساعة</button><button class="btn" data-m="120">ساعتان</button></div>'
    +'<input id="wMin" type="number" min="1" max="720" placeholder="أو اكتب المدة بالدقائق">'
    +'<div class="row" style="margin:0"><button class="btn pri" id="wGo">▶ ابدأ التحضير</button><button class="btn" id="wFree">فتح بدون توقيت</button><button class="btn" id="wX">إغلاق</button></div>'
+   +'<label style="display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" id="wRot" style="width:auto;flex:none"><span>🔑 غيّر كود الاتصال تلقائياً بعد انتهاء كل نافذة</span></label>'
    +'<div id="wMsg" style="color:#f1c40f;font-size:13px;min-height:18px"></div></div>';
-  document.body.appendChild(o);let mins=60,useNow=true;
+  document.body.appendChild(o);let mins=60,useNow=true;$("wRot").checked=!!LS.get("fs_att_rot",false);$("wRot").onchange=()=>LS.set("fs_att_rot",$("wRot").checked);
   o.onclick=e=>{if(e.target===o)o.remove()};
   $("wNow").onclick=()=>{useNow=true;$("wNow").classList.add("act")};
   $("wAt").oninput=()=>{useNow=false;$("wNow").classList.remove("act")};
@@ -262,7 +265,7 @@ function winPanel(){
     try{window.Notification&&Notification.permission==="default"&&Notification.requestPermission()}catch(e){}
     winSet(start,mins);o.remove()}}
 $("winBtn").onclick=winPanel;$("winPill").onclick=winPanel;
-$("winPlus").onclick=()=>{if(!win)return;win.end=winState()==="closed"?Date.now()+900000:win.end+900000;winWarn=0;winSave();winTick()};
+$("winPlus").onclick=()=>{if(!win)return;win.end=winState()==="closed"?Date.now()+900000:win.end+900000;win.rotated=false;winWarn=0;winSave();winTick()};
 $("winEnd").onclick=()=>{if(!win)return;const n=Date.now();win={start:Math.min(win.start,n),end:n};winSave();winTick()};
 setInterval(winTick,1000);winTick();
 
