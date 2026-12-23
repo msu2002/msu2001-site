@@ -78,7 +78,7 @@ body.tv .cols{grid-template-columns:1fr 1fr 1fr 1.7fr}body.tv .col.absent .stu{f
 
 <div id="dash" class="hide">
   <div class="top">
-    <h2>تحضير الطلاب</h2><span class="pill" id="conn">لا أحد متصل</span><span class="pill" id="pnet">يتصل…</span>
+    <h2>تحضير الطلاب</h2><span class="pill" id="conn">لا أحد متصل</span><span class="pill" id="pnet">يتصل…</span><span class="pill" id="winPill" style="cursor:pointer" title="وقت التحضير">⏱ التحضير: مفتوح</span><button class="btn tvhide hide" id="winPlus">+15 دقيقة</button><button class="btn tvhide hide" id="winEnd">⏹ إنهاء الآن</button><button class="btn tvhide" id="winBtn">⏱ وقت التحضير</button>
     <span class="spacer"></span><span class="clock" id="clock"></span>
     <button class="btn tvhide" id="fsBtn">⛶ ملء الشاشة</button><button class="btn tvhide" id="pwBtn" onclick="changePw()">🔒 كلمة السر</button>
   </div>
@@ -211,6 +211,61 @@ function applyScan(raw,ts,by,mode){
 function counts(k=dkey()){const c={early:0,present:0,late:0,excused:0,absent:0,pending:0,off:0};roster.forEach(s=>c[statusOf(s.no,k)]++);return c}
 function broadcast(){const c=counts();conns.forEach(x=>{try{x.open&&x.send({type:"stats",c,total:roster.length})}catch(e){}})}
 
+/* ---------- نافذة التحضير (المدير فقط يحدد البدء والانتهاء) ---------- */
+let win=LS.get("fs_att_win",null),winWarn=0,winWas=null;
+function winState(t){t=t||Date.now();if(!win)return"free";if(t<win.start)return"pending";if(t<win.end)return"open";return"closed"}
+function winOpen(){const s=winState();return s==="free"||s==="open"}
+function winCovers(ts){return !win||(ts>=win.start&&ts<=win.end)}
+function winMsg(){return winState()==="pending"?"لم يبدأ وقت التحضير بعد":"انتهى وقت التحضير"}
+function winSave(){LS.set("fs_att_win",win)}
+function winFmt(ms){const m=Math.max(1,Math.ceil(ms/60000));if(m>=60){const h=Math.floor(m/60),r=m%60;return h+" س"+(r?" "+r+" د":"")}return m+" د"}
+function winKick(){const m=winMsg();conns.forEach(c=>{try{c.open&&c.send({type:"closed",msg:m})}catch(e){}});setTimeout(()=>{conns.forEach(c=>{try{c.close()}catch(e){}});conns=[]},500)}
+function winAlert(t){beep(880,.15);setTimeout(()=>beep(880,.15),250);setTimeout(()=>beep(660,.3),500);
+  let d=$("winToast");if(!d){d=document.createElement("div");d.id="winToast";d.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#E8C87A;color:#08130B;padding:12px 18px;border-radius:12px;font-weight:700;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer";d.onclick=()=>d.remove();document.body.appendChild(d)}
+  d.textContent=t;clearTimeout(d._t);d._t=setTimeout(()=>d.remove(),30000);
+  try{window.fsNotify&&window.fsNotify("تنبيه وقت التحضير",t)}catch(e){}
+  try{if(window.Notification&&Notification.permission==="granted"&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))new Notification("تحضير الطلاب",{body:t})}catch(e){}}
+function winTick(){const p=$("winPill");if(!p)return;const st=winState();let txt;
+  if(st==="free")txt="⏱ التحضير: مفتوح بدون توقيت";
+  else if(st==="pending")txt="⏱ يبدأ التحضير بعد "+winFmt(win.start-Date.now());
+  else if(st==="open")txt="⏱ ينتهي التحضير بعد "+winFmt(win.end-Date.now());
+  else txt="⏹ انتهى وقت التحضير";
+  p.textContent=txt;p.classList.toggle("on",st==="open"||st==="free");
+  $("winPlus").classList.toggle("hide",!win);$("winEnd").classList.toggle("hide",!(st==="open"||st==="pending"));
+  if(winWas!==null&&winWas!==st){if(st==="closed"||st==="pending")winKick();if(st==="open")beep(880,.15)}
+  winWas=st;
+  if(st==="open"){const left=win.end-Date.now();if(left<=300000&&winWarn!==win.end){winWarn=win.end;winAlert("⏰ ينتهي وقت التحضير بعد "+winFmt(left)+" — اضغط «+15 دقيقة» للتمديد")}}}
+function winSet(start,mins){win={start:start,end:start+mins*60000};winWarn=0;winSave();winTick()}
+function winPanel(){
+  let o=$("winBox");if(o)o.remove();o=document.createElement("div");o.id="winBox";
+  o.style.cssText="position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px";
+  const d=new Date(),hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),lb='font-size:14px;color:var(--mut)';
+  o.innerHTML='<div class="panel" style="max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px"><h3 style="margin:0;color:var(--gold)">⏱ وقت التحضير</h3>'
+   +'<div style="'+lb+'">وقت البدء</div><div class="row" style="margin:0"><button class="btn act" id="wNow">الآن</button><input type="time" id="wAt" value="'+hm+'" style="flex:1"></div>'
+   +'<div style="'+lb+'">المدة</div><div class="row" id="wDur" style="margin:0"><button class="btn" data-m="30">30 دقيقة</button><button class="btn act" data-m="60">ساعة</button><button class="btn" data-m="120">ساعتان</button></div>'
+   +'<input id="wMin" type="number" min="1" max="720" placeholder="أو اكتب المدة بالدقائق">'
+   +'<div class="row" style="margin:0"><button class="btn pri" id="wGo">▶ ابدأ التحضير</button><button class="btn" id="wFree">فتح بدون توقيت</button><button class="btn" id="wX">إغلاق</button></div>'
+   +'<div id="wMsg" style="color:#f1c40f;font-size:13px;min-height:18px"></div></div>';
+  document.body.appendChild(o);let mins=60,useNow=true;
+  o.onclick=e=>{if(e.target===o)o.remove()};
+  $("wNow").onclick=()=>{useNow=true;$("wNow").classList.add("act")};
+  $("wAt").oninput=()=>{useNow=false;$("wNow").classList.remove("act")};
+  $("wDur").onclick=e=>{const b=e.target.closest("button[data-m]");if(!b)return;mins=+b.dataset.m;$("wMin").value="";[...$("wDur").children].forEach(x=>x.classList.toggle("act",x===b))};
+  $("wMin").oninput=()=>{const v=parseInt($("wMin").value,10);if(v>0){mins=v;[...$("wDur").children].forEach(x=>x.classList.remove("act"))}};
+  $("wX").onclick=()=>o.remove();
+  $("wFree").onclick=()=>{win=null;winSave();winWarn=0;winTick();o.remove()};
+  $("wGo").onclick=()=>{
+    if(!(mins>=1&&mins<=720)){$("wMsg").textContent="المدة من 1 إلى 720 دقيقة";return}
+    let start=Date.now();
+    if(!useNow){const v=$("wAt").value.split(":");if(v.length<2){$("wMsg").textContent="حدد وقت البدء";return}const t=new Date();t.setHours(+v[0],+v[1],0,0);start=t.getTime()}
+    if(start+mins*60000<=Date.now()){$("wMsg").textContent="هذا الوقت انتهى بالفعل، اختر وقتاً لاحقاً";return}
+    try{window.Notification&&Notification.permission==="default"&&Notification.requestPermission()}catch(e){}
+    winSet(start,mins);o.remove()}}
+$("winBtn").onclick=winPanel;$("winPill").onclick=winPanel;
+$("winPlus").onclick=()=>{if(!win)return;win.end=winState()==="closed"?Date.now()+900000:win.end+900000;winWarn=0;winSave();winTick()};
+$("winEnd").onclick=()=>{if(!win)return;const n=Date.now();win={start:Math.min(win.start,n),end:n};winSave();winTick()};
+setInterval(winTick,1000);winTick();
+
 async function startPeer(){
   const code=LS.get("fs_att_code",null)||(function(){const c=String(Math.floor(100000+Math.random()*900000));LS.set("fs_att_code",c);return c})();
   $("roomCode").textContent=code;drawQR(code);
@@ -218,9 +273,9 @@ async function startPeer(){
   try{peer&&peer.destroy()}catch(e){}
   const me=peer=new Peer("fsa-"+code,cfg);
   peer.on("open",()=>{$("pnet").textContent="متصل بالشبكة ✓";$("pnet").classList.add("on")});
-  peer.on("connection",c=>{conns.push(c);upd();
+  peer.on("connection",c=>{if(!winOpen()){c.on("open",()=>{try{c.send({type:"closed",msg:winMsg()})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},500)});return}conns.push(c);upd();
     c.on("open",()=>{upd();try{c.send({type:"hello",school:set.school,total:roster.length});broadcast()}catch(e){}});
-    c.on("data",m=>{if(!m||typeof m!=="object")return;
+    c.on("data",m=>{if(!m||typeof m!=="object")return;if(!winOpen()&&!(m.type==="scan"&&m.ts&&winCovers(m.ts))){try{c.send(m.type==="scan"?{type:"res",id:m.id,ok:false,msg:winMsg()}:{type:"closed",msg:winMsg()})}catch(e){}return}
       if(m.type==="hi"){c.g=String(m.g||"").slice(0,30);upd()}
       else if(m.type==="search"){const q=norm(m.q||"");const items=q?roster.filter(s=>norm(s.name).includes(q)).slice(0,8).map(s=>({no:s.no,name:s.name,cls:s.cls})):[];try{c.send({type:"sr",items})}catch(e){}}
       else if(m.type==="scan"){if(m.g)c.g=String(m.g).slice(0,30);const r=applyScan(m.no,m.ts,(m.g||"محضّر").slice(0,30),m.mode);try{c.send(Object.assign({type:"res",id:m.id},r))}catch(e){}broadcast()}});
@@ -344,14 +399,14 @@ let sp=null,sc=null,queue=LS.get("fs_att_q",[]),pend={},stream=null,det=null,las
 function setRes(txt,sub,color){const r=$("res");r.style.borderColor=color||"var(--line)";r.style.background=color?color+"22":"var(--card)";r.innerHTML=txt+(sub?"<small>"+sub+"</small>":"")}
 function sNet(){$("sConn").textContent=sc&&sc.open?"✅ متصل بالمدير":"⏳ غير متصل";$("sQ").textContent=queue.length?("بانتظار الإرسال: "+queue.length):""}
 async function connectScanner(code){
-  let shown=false;const reveal=()=>{if(shown)return;shown=true;LS.set("fs_att_scode",code);$("cnBox").classList.add("hide");$("scBox").classList.remove("hide");wake();startCam()};const cm=$("cMsg")||(()=>{const d=document.createElement("div");d.id="cMsg";d.style.cssText="margin-top:10px;color:#f1c40f;font-size:14px";$("cnBox").appendChild(d);return d})();cm.textContent="⏳ جارٍ التحقق من الرمز…";
+  let shown=false,wClosed="";const reveal=()=>{if(shown)return;shown=true;LS.set("fs_att_scode",code);$("cnBox").classList.add("hide");$("scBox").classList.remove("hide");wake();startCam()};const cm=$("cMsg")||(()=>{const d=document.createElement("div");d.id="cMsg";d.style.cssText="margin-top:10px;color:#f1c40f;font-size:14px";$("cnBox").appendChild(d);return d})();cm.textContent="⏳ جارٍ التحقق من الرمز…";
   const cfg=await turnCfg(Object.assign({},PEER));
   function go(){try{sp&&sp.destroy()}catch(e){}
     sp=new Peer(undefined,cfg);
     sp.on("open",()=>{sc=sp.connect("fsa-"+code,{reliable:true});
       sc.on("open",()=>{reveal();sNet();sendHi();flush()});
-      sc.on("data",m=>{if(m.type==="res")onRes(m);else if(m.type==="stats"){const c=m.c;$("sSt").textContent="حاضر "+(c.early+c.present)+" • متأخر "+c.late+" • لم يُسجَّل "+c.pending}else if(m.type==="sr"){$("sres").innerHTML=(m.items||[]).map(x=>`<button class="btn" data-no="${esc(x.no)}">${esc(x.name)} — ${esc(x.cls)}</button>`).join("")||'<div style="color:var(--mut)">لا نتائج</div>'}else if(m.type==="hello"&&m.school)document.title=m.school});
-      sc.on("close",()=>{sNet();setTimeout(go,3000)});sc.on("error",()=>{sNet();setTimeout(go,4000)})});
+      sc.on("data",m=>{if(m.type==="res")onRes(m);else if(m.type==="stats"){const c=m.c;$("sSt").textContent="حاضر "+(c.early+c.present)+" • متأخر "+c.late+" • لم يُسجَّل "+c.pending}else if(m.type==="sr"){$("sres").innerHTML=(m.items||[]).map(x=>`<button class="btn" data-no="${esc(x.no)}">${esc(x.name)} — ${esc(x.cls)}</button>`).join("")||'<div style="color:var(--mut)">لا نتائج</div>'}else if(m.type==="closed"){wClosed=m.msg||"انتهى وقت التحضير";setRes("⏸ "+wClosed,"سيتصل تلقائياً عند فتح المدير للتحضير","#f1c40f")}else if(m.type==="hello"){wClosed="";if(m.school)document.title=m.school}});
+      sc.on("close",()=>{sNet();setTimeout(go,wClosed?15000:3000)});sc.on("error",()=>{sNet();setTimeout(go,4000)})});
     sp.on("error",e=>{if(!shown){if(e&&e.type==="peer-unavailable"){cm.textContent="❌ الرمز غير صحيح أو شاشة المدير غير متصلة. تأكد من الرمز الظاهر على شاشة المدير.";LS.set("fs_att_scode","");try{sp.destroy()}catch(_){}return}cm.textContent="⚠️ تعذّر الاتصال، جارٍ إعادة المحاولة…"}sNet();setTimeout(go,5000)});
     sp.on("disconnected",()=>{try{sp.reconnect()}catch(e){}})}
   go();setInterval(sNet,2000)}
