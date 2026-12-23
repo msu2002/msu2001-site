@@ -1,0 +1,338 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08130B"><meta name="robots" content="noindex"><title>تحضير الطلاب — فهد ستوديو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#08130B;--card:#0f2216;--line:#1f3a29;--tx:#e9f3ec;--mut:#8fa99a;--gold:#E8C87A;--ok:#2ecc71;--pr:#7ed957;--late:#f1c40f;--exc:#95a5a6;--abs:#e74c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}.btn:hover{border-color:var(--gold)}
+.btn.pri{background:var(--gold);color:#16200f;border-color:var(--gold);font-weight:700}
+input,select,textarea{background:#0b1a11;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{width:100%;min-height:140px}
+.hide{display:none!important}
+#home{max-width:760px;margin:0 auto;padding:40px 18px;text-align:center}
+#home h1{color:var(--gold);margin:0 0 6px}#home p{color:var(--mut)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}
+.choice button{padding:26px 12px;font-size:19px;font-weight:700;border-radius:16px}
+.choice small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:6px}
+@media(max-width:560px){.choice{grid-template-columns:1fr}}
+/* dashboard */
+#dash{padding:12px 16px 30px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.top h2{margin:0;color:var(--gold);font-size:22px}.spacer{flex:1}
+.clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.pill{padding:4px 10px;border-radius:99px;font-size:13px;border:1px solid var(--line);color:var(--mut)}.pill.on{color:var(--ok);border-color:var(--ok)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button.act{background:var(--gold);color:#16200f;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.st b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.st span{font-size:13px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1000px){.cols{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.cols{grid-template-columns:1fr}}
+.col{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;display:flex;flex-direction:column;min-height:160px;max-height:62vh}
+.col h3{margin:0;padding:9px 12px;font-size:17px;display:flex;justify-content:space-between;color:var(--c)}
+.col .list{overflow:auto;padding:0 8px 8px}
+.stu{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;margin-bottom:4px;background:#0b1a11;cursor:pointer;font-size:15px}
+.stu:hover{outline:1px solid var(--gold)}.stu small{color:var(--mut);white-space:nowrap}
+.stu.flash{animation:fl 2.2s}@keyframes fl{0%{background:var(--c);color:#000}100%{background:#0b1a11}}
+.ticker{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:12px 0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;font-size:14px}th{background:#0b1a11;color:var(--gold)}
+td:first-child,th:first-child{text-align:right}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.row label{color:var(--mut);font-size:14px}
+.qrbox{background:#fff;padding:10px;border-radius:10px;display:inline-block}
+.code{font-size:34px;letter-spacing:6px;font-weight:800;color:var(--gold);direction:ltr}
+body.tv .top .tvhide,body.tv .tabs,body.tv #setBtn{display:none}body.tv .col{max-height:60vh}body.tv .stu{font-size:20px}body.tv .st b{font-size:46px}
+/* modal */
+#modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+#modal .box{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:16px;max-width:420px;width:100%}
+.stbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.stbtns button{padding:10px}
+/* scanner */
+#scan{max-width:520px;margin:0 auto;padding:12px}
+#vwrap{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
+#vid{width:100%;height:100%;object-fit:cover}
+#frame{position:absolute;inset:18% 12%;border:3px solid var(--gold);border-radius:14px;box-shadow:0 0 0 999px #0005}
+#res{margin:12px 0;border-radius:14px;padding:16px;text-align:center;font-size:20px;font-weight:700;min-height:92px;background:var(--card);border:2px solid var(--line)}
+#res small{display:block;font-weight:400;font-size:15px;opacity:.85;margin-top:4px}
+.mini{display:flex;gap:6px;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
+#rep{display:none}
+@media print{body{background:#fff;color:#000}#dash>*:not(#view-rep){display:none!important}#view-rep .noprint{display:none!important}table,th,td{background:#fff!important;color:#000!important;border:1px solid #999}.panel{border:none;background:#fff}}
+</style></head><body>
+
+<div id="home">
+  <h1>تحضير الطلاب</h1><p>أداة فهد ستوديو — حضور وغياب بالباركود أو QR، وشاشة مباشرة للمدير</p>
+  <div class="choice">
+    <button class="btn pri" id="goDash">🖥️ شاشة المدير<small>على الكمبيوتر — جدول مباشر وتقارير</small></button>
+    <button class="btn" id="goScan">📱 المحضِّر<small>على الجوال — مسح بطاقات الطلاب</small></button>
+  </div>
+  <p style="font-size:13px">بيانات الطلاب تُحفظ على جهاز المدير فقط، ولا تُرفع إلى أي خادم. الجوال يرسل رقم الطالب فقط مباشرةً إلى الكمبيوتر.</p>
+</div>
+
+<div id="dash" class="hide">
+  <div class="top">
+    <h2>تحضير الطلاب</h2><span class="pill" id="conn">لا أحد متصل</span><span class="pill" id="pnet">يتصل…</span>
+    <span class="spacer"></span><span class="clock" id="clock"></span>
+    <button class="btn tvhide" id="fsBtn">⛶ ملء الشاشة</button>
+  </div>
+  <div class="tabs"><button class="btn act" data-v="live">المباشر</button><button class="btn" data-v="rep">التقارير</button><button class="btn" data-v="set" id="setBtn">الإعدادات والطلاب</button></div>
+
+  <div id="view-live">
+    <div class="stats" id="stats"></div>
+    <div class="cols" id="cols"></div>
+    <div class="ticker" id="ticker">آخر المسح: —</div>
+    <h3 style="color:var(--gold)">ملخص الفصول</h3><div style="overflow:auto"><table id="clsTbl"></table></div>
+  </div>
+
+  <div id="view-rep" class="hide">
+    <div class="panel noprint"><div class="row">
+      <label>الفترة</label><select id="rPer"><option value="day">اليوم</option><option value="week">آخر 7 أيام</option><option value="month">هذا الشهر</option><option value="custom">مخصص</option></select>
+      <span id="rCust" class="hide"><input type="date" id="rFrom"> إلى <input type="date" id="rTo"></span>
+      <label>الفصل</label><select id="rCls"></select>
+      <button class="btn pri" id="rGo">عرض</button><button class="btn" id="rCsv">تصدير Excel (CSV)</button><button class="btn" id="rPrint">طباعة / PDF</button>
+    </div></div>
+    <div class="panel"><h3 id="rTitle" style="margin-top:0;color:var(--gold)"></h3><div style="overflow:auto"><table id="rTbl"></table></div></div>
+  </div>
+
+  <div id="view-set" class="hide">
+    <div class="panel"><h3 style="margin-top:0;color:var(--gold)">ربط الجوال (المحضِّر)</h3>
+      <div class="row"><div class="qrbox" id="qr"></div><div><div>رمز الاتصال</div><div class="code" id="roomCode"></div><div style="color:var(--mut);font-size:13px;margin:6px 0">امسح الـQR بجوال المحضِّر، أو افتح msu2001.com/attendance وأدخل الرمز.<br>أبقِ هذه الصفحة مفتوحة على الكمبيوتر أثناء التحضير.</div><button class="btn" id="newCode">رمز جديد</button></div></div></div>
+    <div class="panel"><h3 style="margin-top:0;color:var(--gold)">أوقات الدوام</h3>
+      <div class="row"><label>حاضر مبكر قبل</label><input type="time" id="sEarly"><label>التأخر بعد</label><input type="time" id="sLate"><label>إقفال الحضور</label><input type="time" id="sCut"></div>
+      <div style="color:var(--mut);font-size:13px">قبل «المبكر» = حاضر مبكر • حتى «التأخر» = حاضر • بعده حتى الإقفال = متأخر • بعد الإقفال يصبح كل من لم يُمسح غائباً بدون عذر تلقائياً.</div>
+      <div class="row" style="margin-top:8px"><label>اسم المدرسة</label><input id="sSchool" style="min-width:220px"></div></div>
+    <div class="panel"><h3 style="margin-top:0;color:var(--gold)">حفظ نسخة تلقائية في Google Drive</h3>
+      <div style="color:var(--mut);font-size:13px;margin-bottom:8px">ثبّت «Google Drive لسطح المكتب» على جهاز المدير، ثم اختر هنا مجلداً داخل Drive (مثل <b>Drive ← تحضير الطلاب</b>). تُحفظ الملفات تلقائياً مرتبة: <b>السنة / الشهر / يومي – أسبوعي – شهري</b> وتُرفع إلى Drive وحدها.</div>
+      <div class="row"><button class="btn pri" id="dirPick">اختيار المجلد</button><button class="btn" id="dirNow">حفظ الآن</button><span class="pill" id="dirSt">لم يُحدَّد مجلد</span></div></div>
+    <div class="panel"><h3 style="margin-top:0;color:var(--gold)">قائمة الطلاب (<span id="rosN">0</span>)</h3>
+      <div style="color:var(--mut);font-size:13px;margin-bottom:6px">كل سطر طالب: <b>رقم الطالب، الاسم، الصف</b> — أو بصيغة أداة البطاقات: <b>الاسم، الصف، الرقم</b>. الرقم هو الموجود في الباركود/QR.</div>
+      <textarea id="rosTx" placeholder="1001، فهد بن عبدالله، سادس ( ب )"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="rosSave">حفظ القائمة</button><button class="btn" id="bkOut">نسخة احتياطية (JSON)</button><label class="btn" style="margin:0">استرجاع<input type="file" id="bkIn" accept=".json" class="hide"></label><button class="btn" id="clrToday">مسح سجل اليوم</button></div></div>
+  </div>
+</div>
+
+<div id="scan" class="hide">
+  <div id="cnBox" class="panel"><div style="margin-bottom:8px">أدخل رمز الاتصال الظاهر على شاشة المدير</div>
+    <div class="row"><input id="cIn" inputmode="numeric" maxlength="6" placeholder="000000" style="font-size:24px;width:160px;text-align:center;direction:ltr"><button class="btn pri" id="cGo">اتصال</button></div></div>
+  <div id="scBox" class="hide">
+    <div class="mini"><span id="sConn">…</span><span id="sQ"></span><span id="sSt"></span></div>
+    <div id="vwrap"><video id="vid" playsinline muted></video><div id="frame"></div></div>
+    <div id="res">وجّه الكاميرا نحو باركود/QR بطاقة الطالب</div>
+    <div class="row"><select id="mode" style="font-weight:700"><option value="in">تسجيل حضور</option><option value="out">تسجيل انصراف</option></select></div>
+    <div class="row"><input id="man" inputmode="numeric" placeholder="رقم الطالب يدوياً" style="flex:1"><button class="btn pri" id="manGo">تسجيل</button></div>
+    <div style="color:var(--mut);font-size:12px">ملاحظة: مسح الباركود (غير QR) يعمل على Chrome بأندرويد؛ على الآيفون استخدم QR أو الإدخال اليدوي.</div>
+  </div>
+</div>
+
+<div id="modal" class="hide"><div class="box"><h3 id="mName" style="margin:0 0 4px;color:var(--gold)"></h3><div id="mInfo" style="color:var(--mut);font-size:14px"></div>
+  <div class="stbtns" id="mBtns"></div><input id="mNote" placeholder="سبب العذر / ملاحظة" style="width:100%"><div class="row" style="margin-top:10px"><button class="btn pri" id="mSave">حفظ</button><button class="btn" id="mClr">إلغاء التسجيل</button><button class="btn" id="mX">إغلاق</button></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LAB={early:"حاضر مبكر",present:"حاضر",late:"متأخر",out:"انصراف",excused:"غائب بعذر",absent:"غائب بدون عذر",pending:"لم يُسجَّل بعد"};
+const COL={out:"#5dade2",early:"#2ecc71",present:"#7ed957",late:"#f1c40f",excused:"#95a5a6",absent:"#e74c3c",pending:"#6b7c72"};
+const PEER={host:"moataz-print-signal.abunemer77.workers.dev",port:443,path:"/",secure:true,key:"peerjs"};
+const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function beep(f,d=.12){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start();o.stop(a.currentTime+d)}catch(e){}}
+async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
+async function turnCfg(cfg){try{const c=new AbortController();setTimeout(()=>c.abort(),3000);const r=await fetch("/api/turn",{signal:c.signal});if(r.ok){const j=await r.json();if(j&&j.iceServers&&j.iceServers.length)cfg.config={iceServers:[{urls:"stun:stun.l.google.com:19302"}].concat(j.iceServers),sdpSemantics:"unified-plan"}}}catch(e){}return cfg}
+
+/* ---------- state (dashboard) ---------- */
+let roster=LS.get("fs_att_roster",[]),days=LS.get("fs_att_days",{}),set=LS.get("fs_att_set",{early:"06:45",late:"07:00",cut:"08:00",school:""});
+let peer=null,conns=[],lastScans=[],flashNo=null;
+const byNo=()=>{const m={};roster.forEach(s=>m[s.no]=s);return m};
+function save(){LS.set("fs_att_days",days);try{saveSoon()}catch(e){}}
+function today(){const k=dkey();return days[k]||(days[k]={})}
+function mins(t){const[a,b]=t.split(":");return +a*60+ +b}
+function nowMin(d=new Date()){return d.getHours()*60+d.getMinutes()}
+function classify(d){const m=nowMin(d);if(m<mins(set.early))return"early";if(m<=mins(set.late))return"present";return"late"}
+function statusOf(no,k){const r=(days[k]||{})[no];if(r)return r.s;if(k<dkey())return"absent";return nowMin()>=mins(set.cut)?"absent":"pending"}
+function recOf(no,k){return (days[k]||{})[no]||null}
+
+function parseRoster(t){const out=[],seen={};t.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const p=l.split(/[،,\t;]/).map(x=>x.trim()).filter(x=>x!=="");if(p.length<2)return;let no,name,cls;
+  if(/^\d+$/.test(p[0])){no=p[0];name=p[1];cls=p[2]||""}else if(/^\d+$/.test(p[p.length-1])){no=p[p.length-1];name=p[0];cls=p.length>2?p[1]:""}else return;
+  if(seen[no])return;seen[no]=1;out.push({no,name,cls})});return out}
+function rosterText(){return roster.map(s=>[s.no,s.name,s.cls].join("، ")).join("\n")}
+
+/* ---------- handle scans from phone ---------- */
+function applyScan(raw,ts,by,mode){
+  raw=String(raw||"").trim();const m=byNo();let no=raw;
+  if(!m[no]){const dg=raw.match(/\d+/g);if(dg){const c=dg.find(x=>m[x]);if(c)no=c}}
+  const st=m[no];if(!st)return{ok:false,msg:"رقم غير مسجّل: "+raw.slice(0,20)};
+  const d=ts?new Date(ts):new Date(),k=dkey(d),day=days[k]||(days[k]={});
+  const ex=day[no];
+  if(mode==="out"){if(!ex||ex.s==="excused"||ex.s==="absent")return{ok:false,msg:"لم يُسجَّل حضوره اليوم: "+st.name};
+    if(ex.o)return{ok:true,dup:true,out:true,status:"out",name:st.name,cls:st.cls,time:ex.o};
+    ex.o=hm(d);save();lastScans.unshift({no,name:st.name,cls:st.cls,s:"out",t:hm(d)});lastScans=lastScans.slice(0,12);flashNo=no;render();return{ok:true,out:true,status:"out",name:st.name,cls:st.cls,time:ex.o}}
+  if(ex&&(ex.s==="early"||ex.s==="present"||ex.s==="late"))return{ok:true,dup:true,status:ex.s,name:st.name,cls:st.cls,time:ex.t};
+  const s=classify(d);day[no]={s,t:hm(d),by:by||"scan"};save();
+  lastScans.unshift({no,name:st.name,cls:st.cls,s,t:hm(d)});lastScans=lastScans.slice(0,12);flashNo=no;
+  render();return{ok:true,status:s,name:st.name,cls:st.cls,time:hm(d)}}
+function counts(k=dkey()){const c={early:0,present:0,late:0,excused:0,absent:0,pending:0};roster.forEach(s=>c[statusOf(s.no,k)]++);return c}
+function broadcast(){const c=counts();conns.forEach(x=>{try{x.open&&x.send({type:"stats",c,total:roster.length})}catch(e){}})}
+
+async function startPeer(){
+  const code=LS.get("fs_att_code",null)||(function(){const c=String(Math.floor(100000+Math.random()*900000));LS.set("fs_att_code",c);return c})();
+  $("roomCode").textContent=code;drawQR(code);
+  const cfg=await turnCfg(Object.assign({},PEER));
+  try{peer&&peer.destroy()}catch(e){}
+  peer=new Peer("fsa-"+code,cfg);
+  peer.on("open",()=>{$("pnet").textContent="متصل بالشبكة ✓";$("pnet").classList.add("on")});
+  peer.on("connection",c=>{conns.push(c);upd();
+    c.on("open",()=>{upd();try{c.send({type:"hello",school:set.school,total:roster.length});broadcast()}catch(e){}});
+    c.on("data",m=>{if(!m||typeof m!=="object")return;if(m.type==="scan"){const r=applyScan(m.no,m.ts,"phone",m.mode);try{c.send(Object.assign({type:"res",id:m.id},r))}catch(e){}broadcast()}});
+    c.on("close",()=>{conns=conns.filter(x=>x!==c);upd()});c.on("error",()=>{conns=conns.filter(x=>x!==c);upd()})});
+  peer.on("disconnected",()=>{$("pnet").textContent="أعيد الاتصال…";$("pnet").classList.remove("on");setTimeout(()=>{try{peer.reconnect()}catch(e){startPeer()}},2500)});
+  peer.on("error",e=>{if(e.type==="unavailable-id"){$("pnet").textContent="الرمز مستخدم في نافذة أخرى";}else{$("pnet").textContent="لا يوجد اتصال";setTimeout(startPeer,6000)}});
+  function upd(){const n=conns.filter(c=>c.open).length;$("conn").textContent=n?("محضّرون متصلون: "+n):"لا أحد متصل";$("conn").classList.toggle("on",!!n)}
+  setInterval(upd,3000)}
+function drawQR(code){try{const url=location.origin+location.pathname+"#s="+code,q=qrcode(0,"M");q.addData(url);q.make();$("qr").innerHTML=q.createSvgTag(4,0)}catch(e){$("qr").textContent="QR غير متاح"}}
+
+/* ---------- dashboard render ---------- */
+const clsSort=(a,b)=>a.cls.localeCompare(b.cls,"ar")||a.name.localeCompare(b.name,"ar");
+function render(){
+  if($("dash").classList.contains("hide"))return;
+  const k=dkey(),c=counts(k),tot=roster.length||0,att=c.early+c.present+c.late;
+  $("stats").innerHTML=[["الإجمالي",tot,"#e9f3ec"],["حاضر",c.early+c.present,COL.present],["متأخر",c.late,COL.late],["غائب بعذر",c.excused,COL.excused],["غائب بدون عذر",c.absent,COL.absent],["انصرفوا",roster.filter(s=>{const r=recOf(s.no,k);return r&&r.o}).length,COL.out],["نسبة الحضور",tot?Math.round(att/tot*100)+"%":"—",COL.early]]
+    .map(x=>`<div class="st"><b style="color:${x[2]}">${x[1]}</b><span>${x[0]}${x[0]==="غائب بدون عذر"&&c.pending?" • ينتظر "+c.pending:""}</span></div>`).join("");
+  const g={present:[],late:[],excused:[],absent:[]};
+  roster.slice().sort(clsSort).forEach(s=>{const st=statusOf(s.no,k),r=recOf(s.no,k);if(st==="pending")return;g[st==="early"?"present":st].push({s,st,r})});
+  const defs=[["present","حاضر"],["late","متأخر"],["excused","غائب بعذر"],["absent","غائب بدون عذر"]];
+  $("cols").innerHTML=defs.map(([id,t])=>`<div class="col" style="--c:${COL[id]}"><h3><span>${t}</span><span>${g[id].length}</span></h3><div class="list">${g[id].map(({s,st,r})=>`<div class="stu${s.no===flashNo?" flash":""}" data-no="${s.no}" style="--c:${COL[st]}"><span>${esc(s.name)} <small>${esc(s.cls)}</small></span><small>${r?(st==="early"?"⭐ ":"")+(r.t||"")+(r.o?" ↩"+r.o:""):""}${st==="excused"&&r&&r.n?" • "+esc(r.n):""}</small></div>`).join("")||'<div style="color:var(--mut);padding:8px">—</div>'}</div></div>`).join("");
+  $("ticker").textContent="آخر المسح:  "+(lastScans.length?lastScans.slice(0,5).map(x=>x.name+" ("+LAB[x.s]+" "+x.t+")").join("   •   "):"—");
+  const cl={};roster.forEach(s=>{const o=cl[s.cls||"بدون صف"]||(cl[s.cls||"بدون صف"]={t:0,a:0,l:0,e:0,x:0,p:0});o.t++;const st=statusOf(s.no,k);if(st==="early"||st==="present")o.a++;else if(st==="late")o.l++;else if(st==="excused")o.e++;else if(st==="absent")o.x++;else o.p++});
+  $("clsTbl").innerHTML="<tr><th>الفصل</th><th>العدد</th><th>حاضر</th><th>متأخر</th><th>بعذر</th><th>بدون عذر</th><th>لم يُسجَّل</th><th>الحضور</th></tr>"+Object.keys(cl).sort((a,b)=>a.localeCompare(b,"ar")).map(n=>{const o=cl[n];return`<tr><td>${esc(n)}</td><td>${o.t}</td><td>${o.a}</td><td>${o.l}</td><td>${o.e}</td><td>${o.x}</td><td>${o.p}</td><td>${Math.round((o.a+o.l)/o.t*100)}%</td></tr>`}).join("")}
+
+function tick(){$("clock").textContent=new Date().toLocaleTimeString("ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+setInterval(()=>{tick();if(Math.floor(Date.now()/1000)%20===0){render();if(peer)broadcast()}},1000);
+
+/* modal: edit one student */
+let mNo=null,mSt=null;
+document.addEventListener("click",e=>{const t=e.target.closest(".stu");if(t&&t.dataset.no)openM(t.dataset.no)});
+function openM(no){const s=byNo()[no];if(!s)return;mNo=no;const k=dkey(),r=recOf(no,k);mSt=statusOf(no,k);
+  $("mName").textContent=s.name;$("mInfo").textContent=s.cls+" • رقم "+no+" • الحالة الآن: "+LAB[mSt]+(r&&r.t?" ("+r.t+")":"");
+  $("mNote").value=r&&r.n||"";
+  $("mBtns").innerHTML=["present","late","excused","absent"].map(x=>`<button class="btn" data-s="${x}" style="border-color:${COL[x]}">${LAB[x]}</button>`).join("");
+  $("modal").classList.remove("hide");pick()}
+function pick(){[...$("mBtns").children].forEach(b=>b.style.background=b.dataset.s===mSt?COL[b.dataset.s]:"");[...$("mBtns").children].forEach(b=>b.style.color=b.dataset.s===mSt?"#111":"")}
+$("mBtns").onclick=e=>{const b=e.target.closest("button");if(b){mSt=b.dataset.s;pick()}};
+$("mSave").onclick=()=>{const k=dkey(),d=days[k]||(days[k]={});d[mNo]={s:mSt,t:(d[mNo]&&d[mNo].t)||hm(new Date()),n:$("mNote").value.trim(),by:"manual"};save();$("modal").classList.add("hide");render();broadcast()};
+$("mClr").onclick=()=>{const d=days[dkey()];if(d)delete d[mNo];save();$("modal").classList.add("hide");render();broadcast()};
+$("mX").onclick=()=>$("modal").classList.add("hide");
+
+/* tabs */
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle("act",x===b));["live","rep","set"].forEach(v=>$("view-"+v).classList.toggle("hide",v!==b.dataset.v));if(b.dataset.v==="rep")buildCls(),report();if(b.dataset.v==="live")render()};
+$("fsBtn").onclick=async()=>{document.body.classList.toggle("tv");try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("tv")});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("tv")});
+
+/* settings */
+function loadSet(){$("sEarly").value=set.early;$("sLate").value=set.late;$("sCut").value=set.cut;$("sSchool").value=set.school||"";$("rosTx").value=rosterText();$("rosN").textContent=roster.length}
+["sEarly","sLate","sCut","sSchool"].forEach(id=>$(id).onchange=()=>{set={early:$("sEarly").value||"06:45",late:$("sLate").value||"07:00",cut:$("sCut").value||"08:00",school:$("sSchool").value.trim()};LS.set("fs_att_set",set);render()});
+$("rosSave").onclick=()=>{roster=parseRoster($("rosTx").value);LS.set("fs_att_roster",roster);$("rosN").textContent=roster.length;render();broadcast();alert("تم حفظ "+roster.length+" طالب")};
+$("newCode").onclick=()=>{LS.set("fs_att_code",String(Math.floor(100000+Math.random()*900000)));conns.forEach(c=>{try{c.close()}catch(e){}});conns=[];startPeer()};
+$("clrToday").onclick=()=>{if(confirm("مسح تسجيل اليوم بالكامل؟")){delete days[dkey()];save();lastScans=[];render();broadcast()}};
+$("bkOut").onclick=()=>{const b=new Blob([JSON.stringify({roster,days,set})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="attendance-backup-"+dkey()+".json";a.click()};
+$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.roster){roster=j.roster;LS.set("fs_att_roster",roster)}if(j.days){days=j.days;save()}if(j.set){set=j.set;LS.set("fs_att_set",set)}loadSet();render();alert("تم الاسترجاع")}catch(x){alert("ملف غير صالح")}};
+
+/* reports */
+function buildCls(){const cs=[...new Set(roster.map(s=>s.cls||"بدون صف"))].sort((a,b)=>a.localeCompare(b,"ar")),cur=$("rCls").value;$("rCls").innerHTML='<option value="">كل الفصول</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join("");$("rCls").value=cur}
+$("rPer").onchange=()=>$("rCust").classList.toggle("hide",$("rPer").value!=="custom");
+function range(){const t=new Date(),p=$("rPer").value;let a=new Date(t),b=new Date(t);if(p==="week")a.setDate(a.getDate()-6);else if(p==="month")a=new Date(t.getFullYear(),t.getMonth(),1);else if(p==="custom"){if($("rFrom").value)a=new Date($("rFrom").value+"T00:00");if($("rTo").value)b=new Date($("rTo").value+"T00:00")}return[dkey(a),dkey(b)]}
+let lastRep=null;
+function report(){const[f,t]=range(),cls=$("rCls").value;
+  const ks=Object.keys(days).filter(k=>k>=f&&k<=t&&Object.keys(days[k]).length).sort();
+  if(f===t&&!ks.includes(f)&&f===dkey()&&nowMin()>=mins(set.cut))ks.push(f);
+  const rows=roster.filter(s=>!cls||(s.cls||"بدون صف")===cls).sort(clsSort).map(s=>{const o={s,e:0,p:0,l:0,x:0,a:0};ks.forEach(k=>{const st=statusOf(s.no,k);if(st==="early"){o.e++;o.p++}else if(st==="present")o.p++;else if(st==="late")o.l++;else if(st==="excused")o.x++;else if(st==="absent")o.a++});return o});
+  $("rTitle").textContent=(set.school?set.school+" — ":"")+"تقرير الحضور "+(f===t?f:f+" إلى "+t)+" • أيام مسجّلة: "+ks.length;
+  $("rTbl").innerHTML="<tr><th>الطالب</th><th>الفصل</th><th>حضور</th><th>منها مبكر</th><th>تأخر</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>النسبة</th></tr>"+(rows.map(o=>{const d=o.p+o.l+o.x+o.a;return`<tr><td>${esc(o.s.name)}</td><td>${esc(o.s.cls)}</td><td>${o.p}</td><td>${o.e}</td><td>${o.l}</td><td>${o.x}</td><td>${o.a}</td><td>${d?Math.round((o.p+o.l)/d*100)+"%":"—"}</td></tr>`}).join("")||"<tr><td colspan=8>لا بيانات</td></tr>");
+  lastRep={f,t,rows,days:ks.length}}
+$("rGo").onclick=report;$("rPrint").onclick=()=>{report();window.print()};
+$("rCsv").onclick=()=>{report();if(!lastRep)return;const L=[["الطالب","الفصل","رقم الطالب","حضور","منها مبكر","تأخر","غياب بعذر","غياب بدون عذر"]].concat(lastRep.rows.map(o=>[o.s.name,o.s.cls,o.s.no,o.p,o.e,o.l,o.x,o.a]));
+  const csv="\ufeff"+L.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="attendance-"+lastRep.f+"_"+lastRep.t+".csv";a.click()};
+
+/* ---------- scanner (phone) ---------- */
+let sp=null,sc=null,queue=LS.get("fs_att_q",[]),pend={},stream=null,det=null,lastV="",lastT=0,jsq=null;
+function setRes(txt,sub,color){const r=$("res");r.style.borderColor=color||"var(--line)";r.style.background=color?color+"22":"var(--card)";r.innerHTML=txt+(sub?"<small>"+sub+"</small>":"")}
+function sNet(){$("sConn").textContent=sc&&sc.open?"✅ متصل بالمدير":"⏳ غير متصل";$("sQ").textContent=queue.length?("بانتظار الإرسال: "+queue.length):""}
+async function connectScanner(code){
+  LS.set("fs_att_scode",code);$("cnBox").classList.add("hide");$("scBox").classList.remove("hide");wake();startCam();
+  const cfg=await turnCfg(Object.assign({},PEER));
+  function go(){try{sp&&sp.destroy()}catch(e){}
+    sp=new Peer(undefined,cfg);
+    sp.on("open",()=>{sc=sp.connect("fsa-"+code,{reliable:true});
+      sc.on("open",()=>{sNet();flush()});
+      sc.on("data",m=>{if(m.type==="res")onRes(m);else if(m.type==="stats"){const c=m.c;$("sSt").textContent="حاضر "+(c.early+c.present)+" • متأخر "+c.late+" • لم يُسجَّل "+c.pending}else if(m.type==="hello"&&m.school)document.title=m.school});
+      sc.on("close",()=>{sNet();setTimeout(go,3000)});sc.on("error",()=>{sNet();setTimeout(go,4000)})});
+    sp.on("error",e=>{sNet();setTimeout(go,5000)});
+    sp.on("disconnected",()=>{try{sp.reconnect()}catch(e){}})}
+  go();setInterval(sNet,2000)}
+function send(item){if(sc&&sc.open){try{sc.send({type:"scan",id:item.id,no:item.no,ts:item.ts,mode:item.mode});pend[item.id]=item;return true}catch(e){}}return false}
+function flush(){queue.slice().forEach(it=>{if(send(it)){}})}
+function onRes(m){delete pend[m.id];queue=queue.filter(x=>x.id!==m.id);LS.set("fs_att_q",queue);sNet();
+  if(!m.ok){beep(180,.4);setRes("❌ "+m.msg,"",COL.absent);return}
+  if(m.out){beep(m.dup?520:660,.15);setRes((m.dup?"↺ ":"🚪 ")+esc(m.name),esc(m.cls)+" — "+(m.dup?"انصرف مسبقاً ":"انصراف ")+m.time,COL.out);return}
+  if(m.dup){beep(520,.1);setRes("↺ "+esc(m.name),"مسجّل مسبقاً — "+LAB[m.status]+" "+m.time,"#95a5a6");return}
+  beep(m.status==="late"?330:880,.15);const col=COL[m.status];setRes((m.status==="late"?"⚠️ ":"✅ ")+esc(m.name),esc(m.cls)+" — "+LAB[m.status]+" "+m.time,col)}
+function submit(no){no=String(no).trim();if(!no)return;const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),no,ts:Date.now(),mode:$("mode").value};queue.push(it);LS.set("fs_att_q",queue);sNet();if(!send(it))setRes("⏳ "+esc(no),"سيُرسل عند عودة الاتصال","#f1c40f")}
+$("manGo").onclick=()=>{submit($("man").value);$("man").value=""};
+$("cGo").onclick=()=>{const c=$("cIn").value.trim();if(/^\d{6}$/.test(c))connectScanner(c);else alert("الرمز 6 أرقام")};
+async function startCam(){
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});const v=$("vid");v.srcObject=stream;await v.play()}catch(e){setRes("تعذّر فتح الكاميرا","اسمح للمتصفح باستخدام الكاميرا، أو استخدم الإدخال اليدوي","#e74c3c");return}
+  if("BarcodeDetector" in window){try{let f=["qr_code","code_128","code_39","ean_13","ean_8","upc_a","itf","codabar"];try{const sup=await BarcodeDetector.getSupportedFormats();f=f.filter(x=>sup.includes(x))}catch(e){}det=new BarcodeDetector({formats:f})}catch(e){det=null}}
+  if(!det){await new Promise(r=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js";s.onload=r;s.onerror=r;document.head.appendChild(s)});jsq=window.jsQR||null}
+  loop()}
+function onCode(v){const n=Date.now();if(v===lastV&&n-lastT<4000)return;lastV=v;lastT=n;submit(v)}
+async function loop(){const v=$("vid"),cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+  while(true){await new Promise(r=>setTimeout(r,160));if(v.readyState<2)continue;
+    try{if(det){const r=await det.detect(v);if(r&&r[0])onCode(r[0].rawValue)}else if(jsq){cv.width=v.videoWidth/2;cv.height=v.videoHeight/2;cx.drawImage(v,0,0,cv.width,cv.height);const im=cx.getImageData(0,0,cv.width,cv.height),q=jsq(im.data,im.width,im.height);if(q&&q.data)onCode(q.data)}}catch(e){}}}
+
+
+/* ---------- auto-save to a folder (Google Drive for desktop) ---------- */
+let dirH=null,dirT=null;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("fs_att",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction("h").objectStore("h").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbPut(k,v){try{const d=await idb();d.transaction("h","readwrite").objectStore("h").put(v,k)}catch(e){}}
+function dSt(t,ok){$("dirSt").textContent=t;$("dirSt").classList.toggle("on",!!ok)}
+async function dirInit(){if(!window.showDirectoryPicker){dSt("هذا المتصفح لا يدعم الحفظ في مجلد — استخدم Chrome أو Edge");return}
+  dirH=await idbGet("dir");if(dirH){try{const p=await dirH.queryPermission({mode:"readwrite"});dSt(p==="granted"?"المجلد: "+dirH.name+" ✓":"المجلد: "+dirH.name+" — اضغط «حفظ الآن» للسماح",p==="granted")}catch(e){dirH=null}}}
+$("dirPick").onclick=async()=>{if(!window.showDirectoryPicker){alert("استخدم Chrome أو Edge على الكمبيوتر");return}
+  try{dirH=await showDirectoryPicker({mode:"readwrite"});await idbPut("dir",dirH);dSt("المجلد: "+dirH.name+" ✓",true);await saveAll()}catch(e){}};
+$("dirNow").onclick=()=>saveAll(true);
+async function wfile(parts,text){let d=dirH;for(let i=0;i<parts.length-1;i++)d=await d.getDirectoryHandle(parts[i],{create:true});const f=await d.getFileHandle(parts[parts.length-1],{create:true}),w=await f.createWritable();await w.write(text);await w.close()}
+const csvOf=L=>"\ufeff"+L.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+function sunday(d){const x=new Date(d);x.setDate(x.getDate()-x.getDay());return x}
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function aggRows(f,t){const ks=Object.keys(days).filter(k=>k>=f&&k<=t&&Object.keys(days[k]).length).sort();
+  return[ks,roster.slice().sort(clsSort).map(s=>{const o=[0,0,0,0,0];ks.forEach(k=>{const st=statusOf(s.no,k);if(st==="early"){o[0]++;o[1]++}else if(st==="present")o[1]++;else if(st==="late")o[2]++;else if(st==="excused")o[3]++;else if(st==="absent")o[4]++});return[s.name,s.cls,s.no,o[1],o[0],o[2],o[3],o[4]]})]}
+const HD=["الطالب","الفصل","رقم الطالب","حضور","منها مبكر","تأخر","غياب بعذر","غياب بدون عذر"];
+async function saveAll(manual){if(!dirH){if(manual)alert("اختر المجلد أولاً");return}
+  try{let p=await dirH.queryPermission({mode:"readwrite"});if(p!=="granted"){if(!manual){dSt("المجلد يحتاج سماحاً — افتح الإعدادات واضغط «حفظ الآن»");return}p=await dirH.requestPermission({mode:"readwrite"});if(p!=="granted")return}
+    const now=new Date(),k=dkey(now),Y=k.slice(0,4),M=k.slice(5,7),base=["Attendance",Y,M];
+    const day=[["الطالب","الفصل","رقم الطالب","الحالة","الوقت","ملاحظة"]].concat(roster.slice().sort(clsSort).map(s=>{const r=recOf(s.no,k);return[s.name,s.cls,s.no,LAB[statusOf(s.no,k)],r&&r.t||"",r&&r.n||""]}));
+    const dd=base.concat(["daily",k]),H6=day[0],all=day.slice(1);
+    await wfile(dd.concat(["all.csv"]),csvOf(day));
+    const parts={present:["حاضر مبكر","حاضر"],late:["متأخر"],excused:["غائب بعذر"],absent:["غائب بدون عذر"]};
+    for(const n in parts)await wfile(dd.concat([n+".csv"]),csvOf([H6].concat(all.filter(r=>parts[n].includes(r[3])))));
+    const dep=[["الطالب","الفصل","رقم الطالب","وقت الحضور","وقت الانصراف"]].concat(roster.slice().sort(clsSort).map(s=>{const r=recOf(s.no,k);return r&&r.o?[s.name,s.cls,s.no,r.t||"",r.o]:null}).filter(Boolean));
+    await wfile(dd.concat(["departure.csv"]),csvOf(dep));
+    await wfile(dd.concat(["data.json"]),JSON.stringify({date:k,records:days[k]||{},roster}));
+    const sun=sunday(now),wf=dkey(sun),wt=dkey(addD(sun,6)),[wk,wr]=aggRows(wf,wt);
+    await wfile(["Attendance",wf.slice(0,4),wf.slice(5,7),"weekly","week-"+wf+".csv"],csvOf([HD].concat(wr)));
+    const mf=Y+"-"+M+"-01",[mk,mr]=aggRows(mf,Y+"-"+M+"-31");
+    await wfile(["Attendance",Y,M,"monthly","month-"+Y+"-"+M+".csv"],csvOf([HD].concat(mr)));
+    dSt("آخر حفظ "+hm(now)+" ✓ ("+dirH.name+")",true)}catch(e){dSt("تعذّر الحفظ: "+(e.message||e))}}
+function saveSoon(){clearTimeout(dirT);dirT=setTimeout(()=>saveAll(false),20000)}
+setInterval(()=>{if(dirH)saveAll(false)},600000);
+
+/* ---------- boot ---------- */
+function showDash(){$("home").classList.add("hide");$("dash").classList.remove("hide");loadSet();tick();render();wake();startPeer();dirInit()}
+function showScan(){$("home").classList.add("hide");$("scan").classList.remove("hide");const c=(location.hash.match(/s=(\d{6})/)||[])[1]||LS.get("fs_att_scode",null);if(c){$("cIn").value=c;if(location.hash.includes("s=")){connectScanner(c)}}}
+$("goDash").onclick=showDash;$("goScan").onclick=showScan;
+if(/s=\d{6}/.test(location.hash))showScan();
+</script></body></html>
