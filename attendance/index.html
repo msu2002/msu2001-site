@@ -58,6 +58,11 @@ body.tv .top .tvhide,body.tv .tabs,body.tv #setBtn{display:none}body.tv .col{max
 #res small{display:block;font-weight:400;font-size:15px;opacity:.85;margin-top:4px}
 .mini{display:flex;gap:6px;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
 #rep{display:none}
+.chip{display:inline-block;margin:3px;padding:5px 10px;border-radius:99px;background:#0b1a11;border:1px solid var(--c,var(--line));cursor:pointer;font-size:14px}
+a.hl{color:var(--gold);cursor:pointer;text-decoration:underline}
+#sres{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#sres button{text-align:right}
+.offd{margin-inline-start:8px}
+body.tv .cols{grid-template-columns:1fr 1fr 1fr 1.7fr}body.tv .col.absent .stu{font-size:26px;padding:10px}body.tv .col.absent h3{font-size:24px}body.tv .col{max-height:66vh}body.tv #qS,body.tv #qR{display:none}
 @media print{body{background:#fff;color:#000}#dash>*:not(#view-rep){display:none!important}#view-rep .noprint{display:none!important}table,th,td{background:#fff!important;color:#000!important;border:1px solid #999}.panel{border:none;background:#fff}}
 </style></head><body>
 
@@ -79,9 +84,13 @@ body.tv .top .tvhide,body.tv .tabs,body.tv #setBtn{display:none}body.tv .col{max
   <div class="tabs"><button class="btn act" data-v="live">المباشر</button><button class="btn" data-v="rep">التقارير</button><button class="btn" data-v="set" id="setBtn">الإعدادات والطلاب</button></div>
 
   <div id="view-live">
+    <div id="offBn" class="ticker hide"></div>
+    <div class="row" id="qRow"><input id="qS" placeholder="🔍 ابحث عن طالب بالاسم أو الرقم لتسجيله يدوياً" style="flex:1;min-width:240px"><div id="qR" class="row" style="margin:0"></div></div>
     <div class="stats" id="stats"></div>
+    <div id="alerts" class="panel hide"></div>
     <div class="cols" id="cols"></div>
     <div class="ticker" id="ticker">آخر المسح: —</div>
+    <div class="ticker" id="gates" style="margin-top:0"></div>
     <h3 style="color:var(--gold)">ملخص الفصول</h3><div style="overflow:auto"><table id="clsTbl"></table></div>
   </div>
 
@@ -92,7 +101,7 @@ body.tv .top .tvhide,body.tv .tabs,body.tv #setBtn{display:none}body.tv .col{max
       <label>الفصل</label><select id="rCls"></select>
       <button class="btn pri" id="rGo">عرض</button><button class="btn" id="rCsv">تصدير Excel (CSV)</button><button class="btn" id="rPrint">طباعة / PDF</button>
     </div></div>
-    <div class="panel"><h3 id="rTitle" style="margin-top:0;color:var(--gold)"></h3><div style="overflow:auto"><table id="rTbl"></table></div></div>
+    <div class="panel"><h3 id="rTitle" style="margin-top:0;color:var(--gold)"></h3><div style="overflow:auto"><table id="rTbl"></table></div><div id="rTop"></div></div>
   </div>
 
   <div id="view-set" class="hide">
@@ -101,14 +110,23 @@ body.tv .top .tvhide,body.tv .tabs,body.tv #setBtn{display:none}body.tv .col{max
     <div class="panel"><h3 style="margin-top:0;color:var(--gold)">أوقات الدوام</h3>
       <div class="row"><label>حاضر مبكر قبل</label><input type="time" id="sEarly"><label>التأخر بعد</label><input type="time" id="sLate"><label>إقفال الحضور</label><input type="time" id="sCut"></div>
       <div style="color:var(--mut);font-size:13px">قبل «المبكر» = حاضر مبكر • حتى «التأخر» = حاضر • بعده حتى الإقفال = متأخر • بعد الإقفال يصبح كل من لم يُمسح غائباً بدون عذر تلقائياً.</div>
-      <div class="row" style="margin-top:8px"><label>اسم المدرسة</label><input id="sSchool" style="min-width:220px"></div></div>
+      <div class="row" style="margin-top:8px"><label>اسم المدرسة</label><input id="sSchool" style="min-width:220px"></div>
+      <div class="row"><label>أيام الإجازة الأسبوعية</label><span id="offDays"></span></div>
+      <div class="row"><label>نقاط الحضور المبكر (لكل يوم)</label><input type="number" id="sPe" min="0" style="width:80px"><span style="color:var(--mut);font-size:13px">تظهر في عمود «النقاط» بالتقارير وملفات Drive</span></div>
+      <div class="row"><label>رسالة الغياب لولي الأمر</label><textarea id="sMa" style="min-height:64px"></textarea></div>
+      <div class="row"><label>رسالة التأخر لولي الأمر</label><textarea id="sMl" style="min-height:64px"></textarea></div>
+      <div style="color:var(--mut);font-size:12px">المتغيرات: {الاسم} {الصف} {التاريخ} {المدرسة} — تُفتح الرسالة في واتساب ويرسلها المسؤول بنفسه.</div></div>
+    <div class="panel"><h3 style="margin-top:0;color:var(--gold)">إجازات وأيام بلا دراسة</h3>
+      <div class="row"><label>من</label><input type="date" id="hFrom"><label>إلى</label><input type="date" id="hTo"><input id="hNote" placeholder="مثال: إجازة منتصف الفصل"><button class="btn pri" id="hAdd">إضافة</button></div><div id="hList"></div></div>
+    <div class="panel"><h3 style="margin-top:0;color:var(--gold)">أعذار مسبقة (غياب بإذن أو إجازة مرضية)</h3>
+      <div class="row"><input id="eNo" list="dl" placeholder="رقم أو اسم الطالب" style="min-width:200px"><datalist id="dl"></datalist><label>من</label><input type="date" id="eFrom"><label>إلى</label><input type="date" id="eTo"><input id="eNote" placeholder="السبب"><button class="btn pri" id="eAdd">إضافة</button></div><div id="eList"></div></div>
     <div class="panel"><h3 style="margin-top:0;color:var(--gold)">حفظ نسخة تلقائية في Google Drive</h3>
       <div style="color:var(--mut);font-size:13px;margin-bottom:8px">ثبّت «Google Drive لسطح المكتب» على جهاز المدير، ثم اختر هنا مجلداً داخل Drive (مثل <b>Drive ← تحضير الطلاب</b>). تُحفظ الملفات تلقائياً مرتبة: <b>السنة / الشهر / يومي – أسبوعي – شهري</b> وتُرفع إلى Drive وحدها.</div>
       <div class="row"><button class="btn pri" id="dirPick">اختيار المجلد</button><button class="btn" id="dirNow">حفظ الآن</button><span class="pill" id="dirSt">لم يُحدَّد مجلد</span></div></div>
     <div class="panel"><h3 style="margin-top:0;color:var(--gold)">قائمة الطلاب (<span id="rosN">0</span>)</h3>
-      <div style="color:var(--mut);font-size:13px;margin-bottom:6px">كل سطر طالب: <b>رقم الطالب، الاسم، الصف</b> — أو بصيغة أداة البطاقات: <b>الاسم، الصف، الرقم</b>. الرقم هو الموجود في الباركود/QR.</div>
+      <div style="color:var(--mut);font-size:13px;margin-bottom:6px">كل سطر طالب: <b>رقم الطالب، الاسم، الصف، جوال ولي الأمر (اختياري)</b> — أو بصيغة أداة البطاقات: <b>الاسم، الصف، الرقم</b>. الرقم هو الموجود في الباركود/QR. جوال ولي الأمر يبقى على هذا الجهاز ويُستخدم لزر واتساب فقط.</div>
       <textarea id="rosTx" placeholder="1001، فهد بن عبدالله، سادس ( ب )"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn pri" id="rosSave">حفظ القائمة</button><button class="btn" id="bkOut">نسخة احتياطية (JSON)</button><label class="btn" style="margin:0">استرجاع<input type="file" id="bkIn" accept=".json" class="hide"></label><button class="btn" id="clrToday">مسح سجل اليوم</button></div></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="rosSave">حفظ القائمة</button><button class="btn" id="impCards">استيراد من أداة البطاقات</button><button class="btn" id="expCards">نسخ القائمة بصيغة أداة البطاقات</button><button class="btn" id="bkOut">نسخة احتياطية (JSON)</button><label class="btn" style="margin:0">استرجاع<input type="file" id="bkIn" accept=".json" class="hide"></label><button class="btn" id="clrToday">مسح سجل اليوم</button></div></div>
   </div>
 </div>
 
@@ -119,19 +137,20 @@ body.tv .top .tvhide,body.tv .tabs,body.tv #setBtn{display:none}body.tv .col{max
     <div class="mini"><span id="sConn">…</span><span id="sQ"></span><span id="sSt"></span></div>
     <div id="vwrap"><video id="vid" playsinline muted></video><div id="frame"></div></div>
     <div id="res">وجّه الكاميرا نحو باركود/QR بطاقة الطالب</div>
+    <div class="row"><label>اسم المحضّر / البوابة</label><input id="gate" placeholder="مثال: البوابة 1" style="flex:1"></div>
     <div class="row"><select id="mode" style="font-weight:700"><option value="in">تسجيل حضور</option><option value="out">تسجيل انصراف</option></select></div>
-    <div class="row"><input id="man" inputmode="numeric" placeholder="رقم الطالب يدوياً" style="flex:1"><button class="btn pri" id="manGo">تسجيل</button></div>
+    <div class="row"><input id="man" placeholder="رقم الطالب، أو جزء من اسمه للبحث" style="flex:1"><button class="btn pri" id="manGo">تسجيل / بحث</button></div><div id="sres"></div>
     <div style="color:var(--mut);font-size:12px">ملاحظة: مسح الباركود (غير QR) يعمل على Chrome بأندرويد؛ على الآيفون استخدم QR أو الإدخال اليدوي.</div>
   </div>
 </div>
 
 <div id="modal" class="hide"><div class="box"><h3 id="mName" style="margin:0 0 4px;color:var(--gold)"></h3><div id="mInfo" style="color:var(--mut);font-size:14px"></div>
-  <div class="stbtns" id="mBtns"></div><input id="mNote" placeholder="سبب العذر / ملاحظة" style="width:100%"><div class="row" style="margin-top:10px"><button class="btn pri" id="mSave">حفظ</button><button class="btn" id="mClr">إلغاء التسجيل</button><button class="btn" id="mX">إغلاق</button></div></div></div>
+  <div class="stbtns" id="mBtns"></div><input id="mNote" placeholder="سبب العذر / ملاحظة" style="width:100%"><div class="row" style="margin-top:8px"><a id="mWa" class="btn" target="_blank" rel="noopener" style="text-decoration:none">📩 واتساب لولي الأمر</a><button class="btn" id="mHist">📋 سجل الطالب</button></div><div class="row" style="margin-top:10px"><button class="btn pri" id="mSave">حفظ</button><button class="btn" id="mClr">إلغاء التسجيل</button><button class="btn" id="mX">إغلاق</button></div></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const LAB={early:"حاضر مبكر",present:"حاضر",late:"متأخر",out:"انصراف",excused:"غائب بعذر",absent:"غائب بدون عذر",pending:"لم يُسجَّل بعد"};
+const LAB={early:"حاضر مبكر",present:"حاضر",late:"متأخر",out:"انصراف",off:"إجازة",excused:"غائب بعذر",absent:"غائب بدون عذر",pending:"لم يُسجَّل بعد"};
 const COL={out:"#5dade2",early:"#2ecc71",present:"#7ed957",late:"#f1c40f",excused:"#95a5a6",absent:"#e74c3c",pending:"#6b7c72"};
 const PEER={host:"moataz-print-signal.abunemer77.workers.dev",port:443,path:"/",secure:true,key:"peerjs"};
 const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -143,7 +162,12 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
 async function turnCfg(cfg){try{const c=new AbortController();setTimeout(()=>c.abort(),3000);const r=await fetch("/api/turn",{signal:c.signal});if(r.ok){const j=await r.json();if(j&&j.iceServers&&j.iceServers.length)cfg.config={iceServers:[{urls:"stun:stun.l.google.com:19302"}].concat(j.iceServers),sdpSemantics:"unified-plan"}}}catch(e){}return cfg}
 
 /* ---------- state (dashboard) ---------- */
-let roster=LS.get("fs_att_roster",[]),days=LS.get("fs_att_days",{}),set=LS.get("fs_att_set",{early:"06:45",late:"07:00",cut:"08:00",school:""});
+const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const norm=s=>String(s).replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim();
+let roster=LS.get("fs_att_roster",[]),days=LS.get("fs_att_days",{}),set=Object.assign({early:"06:45",late:"07:00",cut:"08:00",school:"",offDays:[5,6],pe:1,
+  msgAbs:"السلام عليكم ورحمة الله وبركاته، نفيدكم بأن ابنكم {الاسم} ({الصف}) تغيّب اليوم {التاريخ}. نأمل إفادتنا بسبب الغياب. — {المدرسة}",
+  msgLate:"السلام عليكم ورحمة الله وبركاته، نفيدكم بأن ابنكم {الاسم} ({الصف}) تأخر اليوم {التاريخ} عن الطابور الصباحي. نأمل الحرص على الحضور مبكراً. — {المدرسة}"},LS.get("fs_att_set",{})),
+  hol=LS.get("fs_att_hol",[]),exc=LS.get("fs_att_exc",[]);
 let peer=null,conns=[],lastScans=[],flashNo=null;
 const byNo=()=>{const m={};roster.forEach(s=>m[s.no]=s);return m};
 function save(){LS.set("fs_att_days",days);try{saveSoon()}catch(e){}}
@@ -151,13 +175,21 @@ function today(){const k=dkey();return days[k]||(days[k]={})}
 function mins(t){const[a,b]=t.split(":");return +a*60+ +b}
 function nowMin(d=new Date()){return d.getHours()*60+d.getMinutes()}
 function classify(d){const m=nowMin(d);if(m<mins(set.early))return"early";if(m<=mins(set.late))return"present";return"late"}
-function statusOf(no,k){const r=(days[k]||{})[no];if(r)return r.s;if(k<dkey())return"absent";return nowMin()>=mins(set.cut)?"absent":"pending"}
-function recOf(no,k){return (days[k]||{})[no]||null}
+const dayDate=k=>new Date(k+"T00:00");
+const holOf=k=>hol.find(h=>k>=h.from&&k<=h.to);
+const isSchoolDay=k=>!(set.offDays||[]).includes(dayDate(k).getDay())&&!holOf(k);
+const hasData=k=>!!days[k]&&Object.keys(days[k]).length>0;
+const preExc=(no,k)=>exc.find(e=>e.no===no&&k>=e.from&&k<=e.to);
+function statusOf(no,k){const r=(days[k]||{})[no];if(r)return r.s;if(!isSchoolDay(k))return"off";if(preExc(no,k))return"excused";if(k<dkey())return"absent";return nowMin()>=mins(set.cut)?"absent":"pending"}
+function recOf(no,k){const r=(days[k]||{})[no];if(r)return r;const p=preExc(no,k);return p&&isSchoolDay(k)?{s:"excused",t:"",n:p.note||"عذر مسبق",pre:1}:null}
 
-function parseRoster(t){const out=[],seen={};t.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const p=l.split(/[،,\t;]/).map(x=>x.trim()).filter(x=>x!=="");if(p.length<2)return;let no,name,cls;
+const PH=/^(\+?966|00966|0)?5\d{8}$/;
+function parseRoster(t){const out=[],seen={};t.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;let p=l.split(/[،,\t;]/).map(x=>x.trim()).filter(x=>x!=="");let phone="";
+  const pi=p.findIndex((x,i)=>PH.test(x.replace(/[\s-]/g,""))&&(i>=3||(i===2&&p.length===3&&/^\d+$/.test(p[0]))));if(pi>=0){phone=p[pi].replace(/[\s-]/g,"");p.splice(pi,1)}
+  if(p.length<2)return;let no,name,cls;
   if(/^\d+$/.test(p[0])){no=p[0];name=p[1];cls=p[2]||""}else if(/^\d+$/.test(p[p.length-1])){no=p[p.length-1];name=p[0];cls=p.length>2?p[1]:""}else return;
-  if(seen[no])return;seen[no]=1;out.push({no,name,cls})});return out}
-function rosterText(){return roster.map(s=>[s.no,s.name,s.cls].join("، ")).join("\n")}
+  if(seen[no])return;seen[no]=1;out.push({no,name,cls,phone})});return out}
+function rosterText(){return roster.map(s=>[s.no,s.name,s.cls].concat(s.phone?[s.phone]:[]).join("، ")).join("\n")}
 
 /* ---------- handle scans from phone ---------- */
 function applyScan(raw,ts,by,mode){
@@ -173,7 +205,7 @@ function applyScan(raw,ts,by,mode){
   const s=classify(d);day[no]={s,t:hm(d),by:by||"scan"};save();
   lastScans.unshift({no,name:st.name,cls:st.cls,s,t:hm(d)});lastScans=lastScans.slice(0,12);flashNo=no;
   render();return{ok:true,status:s,name:st.name,cls:st.cls,time:hm(d)}}
-function counts(k=dkey()){const c={early:0,present:0,late:0,excused:0,absent:0,pending:0};roster.forEach(s=>c[statusOf(s.no,k)]++);return c}
+function counts(k=dkey()){const c={early:0,present:0,late:0,excused:0,absent:0,pending:0,off:0};roster.forEach(s=>c[statusOf(s.no,k)]++);return c}
 function broadcast(){const c=counts();conns.forEach(x=>{try{x.open&&x.send({type:"stats",c,total:roster.length})}catch(e){}})}
 
 async function startPeer(){
@@ -185,44 +217,71 @@ async function startPeer(){
   peer.on("open",()=>{$("pnet").textContent="متصل بالشبكة ✓";$("pnet").classList.add("on")});
   peer.on("connection",c=>{conns.push(c);upd();
     c.on("open",()=>{upd();try{c.send({type:"hello",school:set.school,total:roster.length});broadcast()}catch(e){}});
-    c.on("data",m=>{if(!m||typeof m!=="object")return;if(m.type==="scan"){const r=applyScan(m.no,m.ts,"phone",m.mode);try{c.send(Object.assign({type:"res",id:m.id},r))}catch(e){}broadcast()}});
+    c.on("data",m=>{if(!m||typeof m!=="object")return;
+      if(m.type==="hi"){c.g=String(m.g||"").slice(0,30);upd()}
+      else if(m.type==="search"){const q=norm(m.q||"");const items=q?roster.filter(s=>norm(s.name).includes(q)).slice(0,8).map(s=>({no:s.no,name:s.name,cls:s.cls})):[];try{c.send({type:"sr",items})}catch(e){}}
+      else if(m.type==="scan"){if(m.g)c.g=String(m.g).slice(0,30);const r=applyScan(m.no,m.ts,(m.g||"محضّر").slice(0,30),m.mode);try{c.send(Object.assign({type:"res",id:m.id},r))}catch(e){}broadcast()}});
     c.on("close",()=>{conns=conns.filter(x=>x!==c);upd()});c.on("error",()=>{conns=conns.filter(x=>x!==c);upd()})});
   peer.on("disconnected",()=>{$("pnet").textContent="أعيد الاتصال…";$("pnet").classList.remove("on");setTimeout(()=>{try{peer.reconnect()}catch(e){startPeer()}},2500)});
   peer.on("error",e=>{if(e.type==="unavailable-id"){$("pnet").textContent="الرمز مستخدم في نافذة أخرى";}else{$("pnet").textContent="لا يوجد اتصال";setTimeout(startPeer,6000)}});
-  function upd(){const n=conns.filter(c=>c.open).length;$("conn").textContent=n?("محضّرون متصلون: "+n):"لا أحد متصل";$("conn").classList.toggle("on",!!n)}
+  function upd(){const n=conns.filter(c=>c.open).length;$("conn").textContent=n?("متصل: "+conns.filter(c=>c.open).map(c=>c.g||"محضّر").join("، ")):"لا أحد متصل";$("conn").classList.toggle("on",!!n)}
   setInterval(upd,3000)}
 function drawQR(code){try{const url=location.origin+location.pathname+"#s="+code,q=qrcode(0,"M");q.addData(url);q.make();$("qr").innerHTML=q.createSvgTag(4,0)}catch(e){$("qr").textContent="QR غير متاح"}}
 
 /* ---------- dashboard render ---------- */
 const clsSort=(a,b)=>a.cls.localeCompare(b.cls,"ar")||a.name.localeCompare(b.name,"ar");
+function alertsList(){const out=[],first=Object.keys(days).filter(hasData).sort()[0];if(!first)return out;
+  roster.forEach(s=>{let n=0,d=new Date();
+    for(let i=0;i<70;i++){const k=dkey(d);if(k<first)break;d.setDate(d.getDate()-1);if(!isSchoolDay(k)||!hasData(k))continue;const st=statusOf(s.no,k);if(st==="pending")continue;if(st==="absent"||st==="excused")n++;else break}
+    if(n>=3)out.push({s,t:"غياب "+n+" أيام متتالية",c:COL.absent});
+    let L=0;for(let i=0;i<7;i++){const dd=new Date();dd.setDate(dd.getDate()-i);if(statusOf(s.no,dkey(dd))==="late")L++}
+    if(L>=3)out.push({s,t:"تأخر "+L+" مرات خلال 7 أيام",c:COL.late})});
+  return out}
 function render(){
   if($("dash").classList.contains("hide"))return;
-  const k=dkey(),c=counts(k),tot=roster.length||0,att=c.early+c.present+c.late;
-  $("stats").innerHTML=[["الإجمالي",tot,"#e9f3ec"],["حاضر",c.early+c.present,COL.present],["متأخر",c.late,COL.late],["غائب بعذر",c.excused,COL.excused],["غائب بدون عذر",c.absent,COL.absent],["انصرفوا",roster.filter(s=>{const r=recOf(s.no,k);return r&&r.o}).length,COL.out],["نسبة الحضور",tot?Math.round(att/tot*100)+"%":"—",COL.early]]
+  const T=dkey(),k=T,c=counts(T),tot=roster.length||0,att=c.early+c.present+c.late,sd=isSchoolDay(T);
+  const ob=$("offBn");if(!sd){const h=holOf(T);ob.textContent="📅 اليوم "+(h?("إجازة"+(h.note?": "+h.note:"")):"خارج أيام الدوام")+" — لا يُحتسب غياب";ob.classList.remove("hide")}else ob.classList.add("hide");
+  $("stats").innerHTML=[["الإجمالي",tot,"#e9f3ec"],["حاضر",c.early+c.present,COL.present],["متأخر",c.late,COL.late],["غائب بعذر",c.excused,COL.excused],["غائب بدون عذر",c.absent,COL.absent],["انصرفوا",roster.filter(s=>{const r=recOf(s.no,k);return r&&r.o}).length,COL.out],["نسبة الحضور",tot&&sd?Math.round(att/tot*100)+"%":"—",COL.early]]
     .map(x=>`<div class="st"><b style="color:${x[2]}">${x[1]}</b><span>${x[0]}${x[0]==="غائب بدون عذر"&&c.pending?" • ينتظر "+c.pending:""}</span></div>`).join("");
+  const al=alertsList(),ab=$("alerts");
+  if(al.length){ab.classList.remove("hide");ab.innerHTML='<div style="color:var(--gold);font-weight:700;margin-bottom:4px">⚠️ تنبيهات المتابعة ('+al.length+') — اضغط على الاسم لفتح السجل</div>'+al.map(a=>`<span class="chip" style="--c:${a.c}" data-h="${a.s.no}">${esc(a.s.name)} <small>${esc(a.s.cls)}</small> — ${a.t}</span>`).join("")}else{ab.classList.add("hide");ab.innerHTML=""}
   const g={present:[],late:[],excused:[],absent:[]};
-  roster.slice().sort(clsSort).forEach(s=>{const st=statusOf(s.no,k),r=recOf(s.no,k);if(st==="pending")return;g[st==="early"?"present":st].push({s,st,r})});
+  roster.slice().sort(clsSort).forEach(s=>{const st=statusOf(s.no,k),r=recOf(s.no,k);if(st==="pending"||st==="off")return;g[st==="early"?"present":st].push({s,st,r})});
   const defs=[["present","حاضر"],["late","متأخر"],["excused","غائب بعذر"],["absent","غائب بدون عذر"]];
-  $("cols").innerHTML=defs.map(([id,t])=>`<div class="col" style="--c:${COL[id]}"><h3><span>${t}</span><span>${g[id].length}</span></h3><div class="list">${g[id].map(({s,st,r})=>`<div class="stu${s.no===flashNo?" flash":""}" data-no="${s.no}" style="--c:${COL[st]}"><span>${esc(s.name)} <small>${esc(s.cls)}</small></span><small>${r?(st==="early"?"⭐ ":"")+(r.t||"")+(r.o?" ↩"+r.o:""):""}${st==="excused"&&r&&r.n?" • "+esc(r.n):""}</small></div>`).join("")||'<div style="color:var(--mut);padding:8px">—</div>'}</div></div>`).join("");
+  const tops=[...document.querySelectorAll("#cols .list")].map(x=>x.scrollTop);
+  $("cols").innerHTML=defs.map(([id,t])=>`<div class="col ${id}" style="--c:${COL[id]}"><h3><span>${t}</span><span>${g[id].length}</span></h3><div class="list">${g[id].map(({s,st,r})=>`<div class="stu${s.no===flashNo?" flash":""}" data-no="${s.no}" style="--c:${COL[st]}"><span>${esc(s.name)} <small>${esc(s.cls)}</small></span><small>${r?(st==="early"?"⭐ ":"")+(r.t||"")+(r.o?" ↩"+r.o:""):""}${st==="excused"&&r&&r.n?" • "+esc(r.n):""}</small></div>`).join("")||'<div style="color:var(--mut);padding:8px">—</div>'}</div></div>`).join("");
+  [...document.querySelectorAll("#cols .list")].forEach((x,i)=>{x.scrollTop=tops[i]||0});
   $("ticker").textContent="آخر المسح:  "+(lastScans.length?lastScans.slice(0,5).map(x=>x.name+" ("+LAB[x.s]+" "+x.t+")").join("   •   "):"—");
-  const cl={};roster.forEach(s=>{const o=cl[s.cls||"بدون صف"]||(cl[s.cls||"بدون صف"]={t:0,a:0,l:0,e:0,x:0,p:0});o.t++;const st=statusOf(s.no,k);if(st==="early"||st==="present")o.a++;else if(st==="late")o.l++;else if(st==="excused")o.e++;else if(st==="absent")o.x++;else o.p++});
+  const gc={};Object.values(days[T]||{}).forEach(r=>{if(r.by&&r.by!=="manual"&&r.by!=="scan"){gc[r.by]=(gc[r.by]||0)+1}});
+  $("gates").textContent=Object.keys(gc).length?"حسب المحضّر اليوم:  "+Object.keys(gc).map(n=>n+": "+gc[n]).join("   •   "):"";
+  const cl={};roster.forEach(s=>{const o=cl[s.cls||"بدون صف"]||(cl[s.cls||"بدون صف"]={t:0,a:0,l:0,e:0,x:0,p:0});o.t++;const st=statusOf(s.no,k);if(st==="early"||st==="present")o.a++;else if(st==="late")o.l++;else if(st==="excused")o.e++;else if(st==="absent")o.x++;else if(st!=="off")o.p++});
   $("clsTbl").innerHTML="<tr><th>الفصل</th><th>العدد</th><th>حاضر</th><th>متأخر</th><th>بعذر</th><th>بدون عذر</th><th>لم يُسجَّل</th><th>الحضور</th></tr>"+Object.keys(cl).sort((a,b)=>a.localeCompare(b,"ar")).map(n=>{const o=cl[n];return`<tr><td>${esc(n)}</td><td>${o.t}</td><td>${o.a}</td><td>${o.l}</td><td>${o.e}</td><td>${o.x}</td><td>${o.p}</td><td>${Math.round((o.a+o.l)/o.t*100)}%</td></tr>`}).join("")}
 
 function tick(){$("clock").textContent=new Date().toLocaleTimeString("ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
 setInterval(()=>{tick();if(Math.floor(Date.now()/1000)%20===0){render();if(peer)broadcast()}},1000);
 
+setInterval(()=>{if(!document.body.classList.contains("tv"))return;document.querySelectorAll("#cols .list").forEach(l=>{if(l.scrollHeight<=l.clientHeight+4)return;if(l._p){if(Date.now()<l._p)return;l._p=0}l.scrollTop+=1;if(l.scrollTop+l.clientHeight>=l.scrollHeight-1){l._p=Date.now()+2500;setTimeout(()=>{l.scrollTop=0},2500)}})},60);
+$("qS").oninput=()=>{const q=norm($("qS").value);if(!q){$("qR").innerHTML="";return}$("qR").innerHTML=roster.filter(s=>norm(s.name).includes(q)||String(s.no).includes(q)).slice(0,8).map(s=>`<div class="stu" data-no="${s.no}" style="min-width:230px"><span>${esc(s.name)} <small>${esc(s.cls)}</small></span></div>`).join("")};
+document.addEventListener("click",e=>{const h=e.target.closest("[data-h]");if(h){e.preventDefault();showHist(h.dataset.h)}});
+function waLink(no,st){const s=byNo()[no];if(!s)return"#";const tpl=(st==="late"?set.msgLate:set.msgAbs)||"";const msg=tpl.replace(/\{الاسم\}/g,s.name).replace(/\{الصف\}/g,s.cls).replace(/\{التاريخ\}/g,dkey()).replace(/\{المدرسة\}/g,set.school||"");let ph=String(s.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);if(ph.startsWith("0"))ph="966"+ph.slice(1);else if(ph.length===9)ph="966"+ph;return"https://wa.me/"+ph+"?text="+encodeURIComponent(msg)}
+function showHist(no){const s=byNo()[no];if(!s)return;const ks=Object.keys(days).filter(k=>hasData(k)&&isSchoolDay(k)).sort().reverse().slice(0,90);let c={p:0,l:0,x:0,a:0,e:0};
+  const rows=ks.map(k=>{const st=statusOf(no,k),r=recOf(no,k)||{};if(st==="pending"||st==="off")return"";if(st==="early"){c.e++;c.p++}else if(st==="present")c.p++;else if(st==="late")c.l++;else if(st==="excused")c.x++;else if(st==="absent")c.a++;
+    return"<tr><td>"+k+"</td><td>"+WD[dayDate(k).getDay()]+"</td><td style='color:"+COL[st]+"'>"+(LAB[st]||st)+"</td><td>"+(r.t||"")+"</td><td>"+(r.o||"")+"</td><td>"+esc(r.n||"")+"</td></tr>"}).join("");
+  const w=window.open("","_blank");if(!w){alert("اسمح للنوافذ المنبثقة لعرض سجل الطالب");return}
+  w.document.write("<!doctype html><html lang='ar' dir='rtl'><meta charset='utf-8'><title>سجل الطالب</title><style>body{font-family:Tajawal,Arial,sans-serif;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px 8px;text-align:center}th{background:#eee}@media print{button{display:none}}</style><button onclick='print()'>🖨️ طباعة</button><h2>"+esc(set.school||"")+" — سجل حضور الطالب</h2><h3>"+esc(s.name)+" — "+esc(s.cls)+" — رقم "+esc(s.no)+"</h3><p>حضور: "+c.p+" (منها مبكر "+c.e+") • تأخر: "+c.l+" • غياب بعذر: "+c.x+" • غياب بدون عذر: "+c.a+" — آخر "+ks.length+" يوم دراسي مسجّل</p><table><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>الحضور</th><th>الانصراف</th><th>ملاحظة</th></tr>"+rows+"</table></html>");w.document.close()}
 /* modal: edit one student */
 let mNo=null,mSt=null;
 document.addEventListener("click",e=>{const t=e.target.closest(".stu");if(t&&t.dataset.no)openM(t.dataset.no)});
 function openM(no){const s=byNo()[no];if(!s)return;mNo=no;const k=dkey(),r=recOf(no,k);mSt=statusOf(no,k);
-  $("mName").textContent=s.name;$("mInfo").textContent=s.cls+" • رقم "+no+" • الحالة الآن: "+LAB[mSt]+(r&&r.t?" ("+r.t+")":"");
+  $("mName").textContent=s.name;$("mInfo").textContent=s.cls+" • رقم "+no+" • الحالة الآن: "+LAB[mSt]+(r&&r.t?" ("+r.t+")":"")+(r&&r.by&&r.by!=="manual"&&r.by!=="scan"?" • بواسطة "+r.by:"");
   $("mNote").value=r&&r.n||"";
   $("mBtns").innerHTML=["present","late","excused","absent"].map(x=>`<button class="btn" data-s="${x}" style="border-color:${COL[x]}">${LAB[x]}</button>`).join("");
   $("modal").classList.remove("hide");pick()}
-function pick(){[...$("mBtns").children].forEach(b=>b.style.background=b.dataset.s===mSt?COL[b.dataset.s]:"");[...$("mBtns").children].forEach(b=>b.style.color=b.dataset.s===mSt?"#111":"")}
+function pick(){$("mWa").href=waLink(mNo,mSt);[...$("mBtns").children].forEach(b=>b.style.background=b.dataset.s===mSt?COL[b.dataset.s]:"");[...$("mBtns").children].forEach(b=>b.style.color=b.dataset.s===mSt?"#111":"")}
 $("mBtns").onclick=e=>{const b=e.target.closest("button");if(b){mSt=b.dataset.s;pick()}};
 $("mSave").onclick=()=>{const k=dkey(),d=days[k]||(days[k]={});d[mNo]={s:mSt,t:(d[mNo]&&d[mNo].t)||hm(new Date()),n:$("mNote").value.trim(),by:"manual"};save();$("modal").classList.add("hide");render();broadcast()};
 $("mClr").onclick=()=>{const d=days[dkey()];if(d)delete d[mNo];save();$("modal").classList.add("hide");render();broadcast()};
+$("mHist").onclick=()=>showHist(mNo);
 $("mX").onclick=()=>$("modal").classList.add("hide");
 
 /* tabs */
@@ -232,28 +291,49 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classL
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("tv")});
 
 /* settings */
-function loadSet(){$("sEarly").value=set.early;$("sLate").value=set.late;$("sCut").value=set.cut;$("sSchool").value=set.school||"";$("rosTx").value=rosterText();$("rosN").textContent=roster.length}
-["sEarly","sLate","sCut","sSchool"].forEach(id=>$(id).onchange=()=>{set={early:$("sEarly").value||"06:45",late:$("sLate").value||"07:00",cut:$("sCut").value||"08:00",school:$("sSchool").value.trim()};LS.set("fs_att_set",set);render()});
-$("rosSave").onclick=()=>{roster=parseRoster($("rosTx").value);LS.set("fs_att_roster",roster);$("rosN").textContent=roster.length;render();broadcast();alert("تم حفظ "+roster.length+" طالب")};
+function listsUI(){$("dl").innerHTML=roster.slice(0,800).map(s=>`<option value="${esc(s.no)} — ${esc(s.name)}">`).join("");
+  $("eList").innerHTML=exc.map((e,i)=>{const s=byNo()[e.no];return`<div class="stu"><span>${esc(s?s.name:e.no)} <small>${e.from} → ${e.to}${e.note?" • "+esc(e.note):""}</small></span><button class="btn" data-de="${i}">حذف</button></div>`}).join("")||'<div style="color:var(--mut)">لا أعذار مسبقة</div>';
+  $("hList").innerHTML=hol.map((h,i)=>`<div class="stu"><span>${esc(h.note||"إجازة")} <small>${h.from} → ${h.to}</small></span><button class="btn" data-dh="${i}">حذف</button></div>`).join("")||'<div style="color:var(--mut)">لا إجازات مسجّلة</div>'}
+function loadSet(){$("sEarly").value=set.early;$("sLate").value=set.late;$("sCut").value=set.cut;$("sSchool").value=set.school||"";$("sPe").value=set.pe;$("sMa").value=set.msgAbs;$("sMl").value=set.msgLate;
+  $("offDays").innerHTML=WD.map((n,i)=>`<label><input type="checkbox" class="offd" value="${i}" ${set.offDays.includes(i)?"checked":""}> ${n}</label>`).join(" ");
+  $("rosTx").value=rosterText();$("rosN").textContent=roster.length;listsUI()}
+function readSet(){set=Object.assign(set,{early:$("sEarly").value||"06:45",late:$("sLate").value||"07:00",cut:$("sCut").value||"08:00",school:$("sSchool").value.trim(),pe:+$("sPe").value||0,msgAbs:$("sMa").value,msgLate:$("sMl").value,offDays:[...document.querySelectorAll(".offd:checked")].map(x=>+x.value)});LS.set("fs_att_set",set);render()}
+["sEarly","sLate","sCut","sSchool","sPe","sMa","sMl"].forEach(id=>$(id).onchange=readSet);$("offDays").onchange=readSet;
+$("hAdd").onclick=()=>{const f=$("hFrom").value;if(!f){alert("حدّد تاريخ البداية");return}const t=$("hTo").value||f;if(t<f){alert("تاريخ النهاية قبل البداية");return}hol.push({from:f,to:t,note:$("hNote").value.trim()});LS.set("fs_att_hol",hol);$("hNote").value="";listsUI();render()};
+$("eAdd").onclick=()=>{const v=$("eNo").value.trim();let st=byNo()[(v.match(/\d+/)||[""])[0]];if(!st&&v){const q=norm(v);st=roster.find(x=>norm(x.name).includes(q))}if(!st){alert("الطالب غير موجود في القائمة");return}const f=$("eFrom").value||dkey(),t=$("eTo").value||f;if(t<f){alert("تاريخ النهاية قبل البداية");return}exc.push({no:st.no,from:f,to:t,note:$("eNote").value.trim()});LS.set("fs_att_exc",exc);$("eNo").value="";$("eNote").value="";listsUI();render();broadcast()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-de],[data-dh]");if(!b)return;if(b.dataset.de!==undefined){exc.splice(+b.dataset.de,1);LS.set("fs_att_exc",exc)}else{hol.splice(+b.dataset.dh,1);LS.set("fs_att_hol",hol)}listsUI();render()});
+$("rosSave").onclick=()=>{roster=parseRoster($("rosTx").value);LS.set("fs_att_roster",roster);$("rosN").textContent=roster.length;listsUI();render();broadcast();alert("تم حفظ "+roster.length+" طالب")};
+$("impCards").onclick=()=>{let S=null;for(const k of["fs_cards_v4","fs_cards_v2"]){try{const t=localStorage.getItem(k);if(t){const j=JSON.parse(t);if(j&&j.list){S=j;break}}}catch(e){}}
+  if(!S){alert("لا توجد قائمة طلاب محفوظة من أداة البطاقات على هذا المتصفح. افتح أداة البطاقات على هذا الجهاز أو الصق القائمة يدوياً.");return}
+  const arr=[];String(S.list).split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const p=l.split(/\t|\||;|؛|،|,/).map(x=>x.trim());if(!p[0])return;arr.push({name:p[0],cls:p[1]||S.defCls||"",no:(p[2]||"").replace(/\D/g,""),phone:(p[3]||"").replace(/[\s-]/g,"")})});
+  let mx=Math.max(1000,...arr.map(a=>+a.no||0)),miss=0;arr.forEach(a=>{if(!a.no){a.no=String(++mx);miss++}});
+  $("rosTx").value=arr.map(a=>[a.no,a.name,a.cls].concat(PH.test(a.phone)?[a.phone]:[]).join("، ")).join("\n");
+  alert("تم تحميل "+arr.length+" طالب في الصندوق أدناه (لم تُحفظ بعد — راجعها ثم اضغط «حفظ القائمة»)."+(miss?"\n\nتنبيه: "+miss+" طالب بلا رقم في أداة البطاقات أخذوا أرقاماً تلقائية. انسخ القائمة بصيغة أداة البطاقات (الزر المجاور) والصقها هناك لتطبع البطاقات بنفس الأرقام.":""))};
+$("expCards").onclick=async()=>{const t=roster.map(s=>[s.name,s.cls,s.no].join("، ")).join("\n");try{await navigator.clipboard.writeText(t);alert("تم نسخ "+roster.length+" طالب. افتح أداة البطاقات والصقها في قائمة الطلاب.")}catch(e){$("rosTx").value=t;alert("تعذّر النسخ التلقائي؛ وضعت القائمة في الصندوق لتنسخها يدوياً")}};
 $("newCode").onclick=()=>{LS.set("fs_att_code",String(Math.floor(100000+Math.random()*900000)));conns.forEach(c=>{try{c.close()}catch(e){}});conns=[];startPeer()};
 $("clrToday").onclick=()=>{if(confirm("مسح تسجيل اليوم بالكامل؟")){delete days[dkey()];save();lastScans=[];render();broadcast()}};
-$("bkOut").onclick=()=>{const b=new Blob([JSON.stringify({roster,days,set})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="attendance-backup-"+dkey()+".json";a.click()};
-$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.roster){roster=j.roster;LS.set("fs_att_roster",roster)}if(j.days){days=j.days;save()}if(j.set){set=j.set;LS.set("fs_att_set",set)}loadSet();render();alert("تم الاسترجاع")}catch(x){alert("ملف غير صالح")}};
+$("bkOut").onclick=()=>{const b=new Blob([JSON.stringify({roster,days,set,hol,exc})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="attendance-backup-"+dkey()+".json";a.click()};
+$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.roster){roster=j.roster;LS.set("fs_att_roster",roster)}if(j.days){days=j.days;save()}if(j.set){set=Object.assign(set,j.set);LS.set("fs_att_set",set)}if(j.hol){hol=j.hol;LS.set("fs_att_hol",hol)}if(j.exc){exc=j.exc;LS.set("fs_att_exc",exc)}loadSet();render();alert("تم الاسترجاع")}catch(x){alert("ملف غير صالح")}};
 
 /* reports */
 function buildCls(){const cs=[...new Set(roster.map(s=>s.cls||"بدون صف"))].sort((a,b)=>a.localeCompare(b,"ar")),cur=$("rCls").value;$("rCls").innerHTML='<option value="">كل الفصول</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join("");$("rCls").value=cur}
 $("rPer").onchange=()=>$("rCust").classList.toggle("hide",$("rPer").value!=="custom");
 function range(){const t=new Date(),p=$("rPer").value;let a=new Date(t),b=new Date(t);if(p==="week")a.setDate(a.getDate()-6);else if(p==="month")a=new Date(t.getFullYear(),t.getMonth(),1);else if(p==="custom"){if($("rFrom").value)a=new Date($("rFrom").value+"T00:00");if($("rTo").value)b=new Date($("rTo").value+"T00:00")}return[dkey(a),dkey(b)]}
 let lastRep=null;
-function report(){const[f,t]=range(),cls=$("rCls").value;
-  const ks=Object.keys(days).filter(k=>k>=f&&k<=t&&Object.keys(days[k]).length).sort();
-  if(f===t&&!ks.includes(f)&&f===dkey()&&nowMin()>=mins(set.cut))ks.push(f);
-  const rows=roster.filter(s=>!cls||(s.cls||"بدون صف")===cls).sort(clsSort).map(s=>{const o={s,e:0,p:0,l:0,x:0,a:0};ks.forEach(k=>{const st=statusOf(s.no,k);if(st==="early"){o.e++;o.p++}else if(st==="present")o.p++;else if(st==="late")o.l++;else if(st==="excused")o.x++;else if(st==="absent")o.a++});return o});
-  $("rTitle").textContent=(set.school?set.school+" — ":"")+"تقرير الحضور "+(f===t?f:f+" إلى "+t)+" • أيام مسجّلة: "+ks.length;
-  $("rTbl").innerHTML="<tr><th>الطالب</th><th>الفصل</th><th>حضور</th><th>منها مبكر</th><th>تأخر</th><th>غياب بعذر</th><th>غياب بدون عذر</th><th>النسبة</th></tr>"+(rows.map(o=>{const d=o.p+o.l+o.x+o.a;return`<tr><td>${esc(o.s.name)}</td><td>${esc(o.s.cls)}</td><td>${o.p}</td><td>${o.e}</td><td>${o.l}</td><td>${o.x}</td><td>${o.a}</td><td>${d?Math.round((o.p+o.l)/d*100)+"%":"—"}</td></tr>`}).join("")||"<tr><td colspan=8>لا بيانات</td></tr>");
+const HD=["الطالب","الفصل","رقم الطالب","حضور","منها مبكر","تأخر","غياب بعذر","غياب بدون عذر","النقاط"];
+const rowOf=o=>[o.s.name,o.s.cls,o.s.no,o.p,o.e,o.l,o.x,o.a,o.pts];
+function calc(f,t,cls){const T=dkey();const ks=Object.keys(days).filter(k=>k>=f&&k<=t&&hasData(k)&&isSchoolDay(k)).sort();
+  if(f===t&&f===T&&!ks.includes(T)&&isSchoolDay(T)&&nowMin()>=mins(set.cut))ks.push(T);
+  const rows=roster.filter(s=>!cls||(s.cls||"بدون صف")===cls).sort(clsSort).map(s=>{const o={s,e:0,p:0,l:0,x:0,a:0,pts:0};ks.forEach(k=>{const st=statusOf(s.no,k);if(st==="early"){o.e++;o.p++}else if(st==="present")o.p++;else if(st==="late")o.l++;else if(st==="excused")o.x++;else if(st==="absent")o.a++});o.pts=o.e*(+set.pe||0);return o});
+  return{ks,rows}}
+function topTbl(title,arr,fn){return`<h4 style="color:var(--gold);margin:16px 0 6px">${title}</h4><table><tr><th>الطالب</th><th>الفصل</th><th>العدد</th></tr>${arr.map(o=>`<tr><td><a class="hl" data-h="${o.s.no}">${esc(o.s.name)}</a></td><td>${esc(o.s.cls)}</td><td>${fn(o)}</td></tr>`).join("")||"<tr><td colspan=3>—</td></tr>"}</table>`}
+function report(){const[f,t]=range(),cls=$("rCls").value,{ks,rows}=calc(f,t,cls);
+  $("rTitle").textContent=(set.school?set.school+" — ":"")+"تقرير الحضور "+(f===t?f:f+" إلى "+t)+" • أيام دراسية مسجّلة: "+ks.length;
+  $("rTbl").innerHTML="<tr>"+HD.slice(0,8).map(h=>"<th>"+h+"</th>").join("").replace("<th>رقم الطالب</th>","")+"<th>النسبة</th><th>النقاط</th></tr>".replace("<th>غياب بدون عذر</th>","")+(rows.map(o=>{const d=o.p+o.l+o.x+o.a;return`<tr><td><a class="hl" data-h="${o.s.no}">${esc(o.s.name)}</a></td><td>${esc(o.s.cls)}</td><td>${o.p}</td><td>${o.e}</td><td>${o.l}</td><td>${o.x}</td><td>${o.a}</td><td>${d?Math.round((o.p+o.l)/d*100)+"%":"—"}</td><td>${o.pts}</td></tr>`}).join("")||"<tr><td colspan=9>لا بيانات</td></tr>");
+  $("rTop").innerHTML=topTbl("أكثر 10 طلاب غياباً",rows.filter(o=>o.x+o.a>0).sort((a,b)=>(b.x+b.a)-(a.x+a.a)).slice(0,10),o=>o.x+o.a)+topTbl("أكثر 10 طلاب تأخراً",rows.filter(o=>o.l>0).sort((a,b)=>b.l-a.l).slice(0,10),o=>o.l);
   lastRep={f,t,rows,days:ks.length}}
 $("rGo").onclick=report;$("rPrint").onclick=()=>{report();window.print()};
-$("rCsv").onclick=()=>{report();if(!lastRep)return;const L=[["الطالب","الفصل","رقم الطالب","حضور","منها مبكر","تأخر","غياب بعذر","غياب بدون عذر"]].concat(lastRep.rows.map(o=>[o.s.name,o.s.cls,o.s.no,o.p,o.e,o.l,o.x,o.a]));
+$("rCsv").onclick=()=>{report();if(!lastRep)return;const L=[HD].concat(lastRep.rows.map(rowOf));
   const csv="\ufeff"+L.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="attendance-"+lastRep.f+"_"+lastRep.t+".csv";a.click()};
 
 /* ---------- scanner (phone) ---------- */
@@ -266,21 +346,24 @@ async function connectScanner(code){
   function go(){try{sp&&sp.destroy()}catch(e){}
     sp=new Peer(undefined,cfg);
     sp.on("open",()=>{sc=sp.connect("fsa-"+code,{reliable:true});
-      sc.on("open",()=>{sNet();flush()});
-      sc.on("data",m=>{if(m.type==="res")onRes(m);else if(m.type==="stats"){const c=m.c;$("sSt").textContent="حاضر "+(c.early+c.present)+" • متأخر "+c.late+" • لم يُسجَّل "+c.pending}else if(m.type==="hello"&&m.school)document.title=m.school});
+      sc.on("open",()=>{sNet();sendHi();flush()});
+      sc.on("data",m=>{if(m.type==="res")onRes(m);else if(m.type==="stats"){const c=m.c;$("sSt").textContent="حاضر "+(c.early+c.present)+" • متأخر "+c.late+" • لم يُسجَّل "+c.pending}else if(m.type==="sr"){$("sres").innerHTML=(m.items||[]).map(x=>`<button class="btn" data-no="${esc(x.no)}">${esc(x.name)} — ${esc(x.cls)}</button>`).join("")||'<div style="color:var(--mut)">لا نتائج</div>'}else if(m.type==="hello"&&m.school)document.title=m.school});
       sc.on("close",()=>{sNet();setTimeout(go,3000)});sc.on("error",()=>{sNet();setTimeout(go,4000)})});
     sp.on("error",e=>{sNet();setTimeout(go,5000)});
     sp.on("disconnected",()=>{try{sp.reconnect()}catch(e){}})}
   go();setInterval(sNet,2000)}
-function send(item){if(sc&&sc.open){try{sc.send({type:"scan",id:item.id,no:item.no,ts:item.ts,mode:item.mode});pend[item.id]=item;return true}catch(e){}}return false}
+function send(item){if(sc&&sc.open){try{sc.send({type:"scan",id:item.id,no:item.no,ts:item.ts,mode:item.mode,g:item.g});pend[item.id]=item;return true}catch(e){}}return false}
 function flush(){queue.slice().forEach(it=>{if(send(it)){}})}
 function onRes(m){delete pend[m.id];queue=queue.filter(x=>x.id!==m.id);LS.set("fs_att_q",queue);sNet();
   if(!m.ok){beep(180,.4);setRes("❌ "+m.msg,"",COL.absent);return}
   if(m.out){beep(m.dup?520:660,.15);setRes((m.dup?"↺ ":"🚪 ")+esc(m.name),esc(m.cls)+" — "+(m.dup?"انصرف مسبقاً ":"انصراف ")+m.time,COL.out);return}
   if(m.dup){beep(520,.1);setRes("↺ "+esc(m.name),"مسجّل مسبقاً — "+LAB[m.status]+" "+m.time,"#95a5a6");return}
   beep(m.status==="late"?330:880,.15);const col=COL[m.status];setRes((m.status==="late"?"⚠️ ":"✅ ")+esc(m.name),esc(m.cls)+" — "+LAB[m.status]+" "+m.time,col)}
-function submit(no){no=String(no).trim();if(!no)return;const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),no,ts:Date.now(),mode:$("mode").value};queue.push(it);LS.set("fs_att_q",queue);sNet();if(!send(it))setRes("⏳ "+esc(no),"سيُرسل عند عودة الاتصال","#f1c40f")}
-$("manGo").onclick=()=>{submit($("man").value);$("man").value=""};
+function submit(no){no=String(no).trim();if(!no)return;const it={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),no,ts:Date.now(),mode:$("mode").value,g:$("gate").value.trim()};queue.push(it);LS.set("fs_att_q",queue);sNet();if(!send(it))setRes("⏳ "+esc(no),"سيُرسل عند عودة الاتصال","#f1c40f")}
+function sendHi(){if(sc&&sc.open)try{sc.send({type:"hi",g:$("gate").value.trim()})}catch(e){}}
+$("gate").value=LS.get("fs_att_gate","");$("gate").onchange=()=>{LS.set("fs_att_gate",$("gate").value.trim());sendHi()};
+$("manGo").onclick=()=>{const v=$("man").value.trim();if(!v)return;if(/^\d+$/.test(v)){submit(v);$("man").value="";$("sres").innerHTML=""}else if(sc&&sc.open){sc.send({type:"search",q:v})}else setRes("لا يوجد اتصال بالمدير","","#f1c40f")};
+$("sres").onclick=e=>{const b=e.target.closest("button[data-no]");if(b){submit(b.dataset.no);$("man").value="";$("sres").innerHTML=""}};
 $("cGo").onclick=()=>{const c=$("cIn").value.trim();if(/^\d{6}$/.test(c))connectScanner(c);else alert("الرمز 6 أرقام")};
 async function startCam(){
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});const v=$("vid");v.srcObject=stream;await v.play()}catch(e){setRes("تعذّر فتح الكاميرا","اسمح للمتصفح باستخدام الكاميرا، أو استخدم الإدخال اليدوي","#e74c3c");return}
@@ -308,24 +391,22 @@ async function wfile(parts,text){let d=dirH;for(let i=0;i<parts.length-1;i++)d=a
 const csvOf=L=>"\ufeff"+L.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
 function sunday(d){const x=new Date(d);x.setDate(x.getDate()-x.getDay());return x}
 function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
-function aggRows(f,t){const ks=Object.keys(days).filter(k=>k>=f&&k<=t&&Object.keys(days[k]).length).sort();
-  return[ks,roster.slice().sort(clsSort).map(s=>{const o=[0,0,0,0,0];ks.forEach(k=>{const st=statusOf(s.no,k);if(st==="early"){o[0]++;o[1]++}else if(st==="present")o[1]++;else if(st==="late")o[2]++;else if(st==="excused")o[3]++;else if(st==="absent")o[4]++});return[s.name,s.cls,s.no,o[1],o[0],o[2],o[3],o[4]]})]}
-const HD=["الطالب","الفصل","رقم الطالب","حضور","منها مبكر","تأخر","غياب بعذر","غياب بدون عذر"];
 async function saveAll(manual){if(!dirH){if(manual)alert("اختر المجلد أولاً");return}
   try{let p=await dirH.queryPermission({mode:"readwrite"});if(p!=="granted"){if(!manual){dSt("المجلد يحتاج سماحاً — افتح الإعدادات واضغط «حفظ الآن»");return}p=await dirH.requestPermission({mode:"readwrite"});if(p!=="granted")return}
     const now=new Date(),k=dkey(now),Y=k.slice(0,4),M=k.slice(5,7),base=["Attendance",Y,M];
-    const day=[["الطالب","الفصل","رقم الطالب","الحالة","الوقت","ملاحظة"]].concat(roster.slice().sort(clsSort).map(s=>{const r=recOf(s.no,k);return[s.name,s.cls,s.no,LAB[statusOf(s.no,k)],r&&r.t||"",r&&r.n||""]}));
+    const day=[["الطالب","الفصل","رقم الطالب","الحالة","وقت الحضور","وقت الانصراف","ملاحظة","المسجِّل"]].concat(roster.slice().sort(clsSort).map(s=>{const r=recOf(s.no,k)||{};return[s.name,s.cls,s.no,LAB[statusOf(s.no,k)],r.t||"",r.o||"",r.n||"",r.by||""]}));
     const dd=base.concat(["daily",k]),H6=day[0],all=day.slice(1);
     await wfile(dd.concat(["all.csv"]),csvOf(day));
     const parts={present:["حاضر مبكر","حاضر"],late:["متأخر"],excused:["غائب بعذر"],absent:["غائب بدون عذر"]};
     for(const n in parts)await wfile(dd.concat([n+".csv"]),csvOf([H6].concat(all.filter(r=>parts[n].includes(r[3])))));
     const dep=[["الطالب","الفصل","رقم الطالب","وقت الحضور","وقت الانصراف"]].concat(roster.slice().sort(clsSort).map(s=>{const r=recOf(s.no,k);return r&&r.o?[s.name,s.cls,s.no,r.t||"",r.o]:null}).filter(Boolean));
     await wfile(dd.concat(["departure.csv"]),csvOf(dep));
+    await wfile(dd.concat(["alerts.csv"]),csvOf([["الطالب","الفصل","التنبيه"]].concat(alertsList().map(a=>[a.s.name,a.s.cls,a.t]))));
     await wfile(dd.concat(["data.json"]),JSON.stringify({date:k,records:days[k]||{},roster}));
-    const sun=sunday(now),wf=dkey(sun),wt=dkey(addD(sun,6)),[wk,wr]=aggRows(wf,wt);
-    await wfile(["Attendance",wf.slice(0,4),wf.slice(5,7),"weekly","week-"+wf+".csv"],csvOf([HD].concat(wr)));
-    const mf=Y+"-"+M+"-01",[mk,mr]=aggRows(mf,Y+"-"+M+"-31");
-    await wfile(["Attendance",Y,M,"monthly","month-"+Y+"-"+M+".csv"],csvOf([HD].concat(mr)));
+    const sun=sunday(now),wf=dkey(sun),wt=dkey(addD(sun,6)),w=calc(wf,wt,"");
+    await wfile(["Attendance",wf.slice(0,4),wf.slice(5,7),"weekly","week-"+wf+".csv"],csvOf([HD].concat(w.rows.map(rowOf))));
+    const m=calc(Y+"-"+M+"-01",Y+"-"+M+"-31","");
+    await wfile(["Attendance",Y,M,"monthly","month-"+Y+"-"+M+".csv"],csvOf([HD].concat(m.rows.map(rowOf))));
     dSt("آخر حفظ "+hm(now)+" ✓ ("+dirH.name+")",true)}catch(e){dSt("تعذّر الحفظ: "+(e.message||e))}}
 function saveSoon(){clearTimeout(dirT);dirT=setTimeout(()=>saveAll(false),20000)}
 setInterval(()=>{if(dirH)saveAll(false)},600000);
