@@ -216,7 +216,7 @@ async function startPeer(){
   $("roomCode").textContent=code;drawQR(code);
   const cfg=await turnCfg(Object.assign({},PEER));
   try{peer&&peer.destroy()}catch(e){}
-  peer=new Peer("fsa-"+code,cfg);
+  const me=peer=new Peer("fsa-"+code,cfg);
   peer.on("open",()=>{$("pnet").textContent="متصل بالشبكة ✓";$("pnet").classList.add("on")});
   peer.on("connection",c=>{conns.push(c);upd();
     c.on("open",()=>{upd();try{c.send({type:"hello",school:set.school,total:roster.length});broadcast()}catch(e){}});
@@ -225,8 +225,8 @@ async function startPeer(){
       else if(m.type==="search"){const q=norm(m.q||"");const items=q?roster.filter(s=>norm(s.name).includes(q)).slice(0,8).map(s=>({no:s.no,name:s.name,cls:s.cls})):[];try{c.send({type:"sr",items})}catch(e){}}
       else if(m.type==="scan"){if(m.g)c.g=String(m.g).slice(0,30);const r=applyScan(m.no,m.ts,(m.g||"محضّر").slice(0,30),m.mode);try{c.send(Object.assign({type:"res",id:m.id},r))}catch(e){}broadcast()}});
     c.on("close",()=>{conns=conns.filter(x=>x!==c);upd()});c.on("error",()=>{conns=conns.filter(x=>x!==c);upd()})});
-  peer.on("disconnected",()=>{$("pnet").textContent="أعيد الاتصال…";$("pnet").classList.remove("on");setTimeout(()=>{try{peer.reconnect()}catch(e){startPeer()}},2500)});
-  peer.on("error",e=>{if(e.type==="unavailable-id"){$("pnet").textContent="الرمز مستخدم في نافذة أخرى";}else{$("pnet").textContent="لا يوجد اتصال";setTimeout(startPeer,6000)}});
+  me.on("disconnected",()=>{if(me!==peer||me.destroyed)return;$("pnet").textContent="أعيد الاتصال…";$("pnet").classList.remove("on");setTimeout(()=>{if(me!==peer||me.destroyed||!me.disconnected)return;try{me.reconnect()}catch(e){startPeer()}},2500)});
+  me.on("error",e=>{if(me!==peer)return;if(e.type==="unavailable-id"){$("pnet").textContent="الرمز مستخدم في نافذة أخرى";}else{$("pnet").textContent="لا يوجد اتصال";setTimeout(startPeer,6000)}});
   function upd(){const n=conns.filter(c=>c.open).length;$("conn").textContent=n?("متصل: "+conns.filter(c=>c.open).map(c=>c.g||"محضّر").join("، ")):"لا أحد متصل";$("conn").classList.toggle("on",!!n)}
   setInterval(upd,3000)}
 function drawQR(code){try{const url=location.origin+location.pathname+"#s="+code,q=qrcode(0,"M");q.addData(url);q.make();$("qr").innerHTML=q.createSvgTag(4,0)}catch(e){$("qr").textContent="QR غير متاح"}}
