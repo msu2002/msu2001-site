@@ -72,6 +72,7 @@ body.tv .cols{grid-template-columns:1fr 1fr 1fr 1.7fr}body.tv .col.absent .stu{f
     <button class="btn pri" id="goDash">🖥️ شاشة المدير<small>على الكمبيوتر — جدول مباشر وتقارير</small></button>
     <button class="btn" id="goScan">📱 المحضِّر<small>على الجوال — مسح بطاقات الطلاب</small></button>
   </div>
+  <p style="margin:-4px 0 12px"><a onclick="recoverPw()" style="color:var(--gold);font-size:14px;cursor:pointer">🔑 نسيت كلمة سر المدير؟ استعادتها عبر واتساب</a></p>
   <p style="font-size:13px">بيانات الطلاب تُحفظ على جهاز المدير فقط، ولا تُرفع إلى أي خادم. الجوال يرسل رقم الطالب فقط مباشرةً إلى الكمبيوتر.</p>
 </div>
 
@@ -432,7 +433,7 @@ const inp=(id,ph,t="password")=>'<input id="'+id+'" type="'+t+'" placeholder="'+
 const err=m=>q("gE").textContent=m||"";
 function view(m){mode=m;err();const T=q("gT"),N=q("gN"),F=q("gF"),B=q("gB"),L=q("gL");L.textContent="";L.onclick=null;
  if(m==="setup"){T.textContent="إنشاء كلمة سر المدير";N.textContent="أول مرة تدخل شاشة المدير: اختر كلمة سر.";F.innerHTML=inp("g1","كلمة السر (٦ أحرف فأكثر)")+inp("g2","أعد كتابة كلمة السر");B.textContent="حفظ ودخول"}
- if(m==="login"){T.textContent="دخول المدير";N.textContent="أدخل كلمة السر للدخول إلى شاشة المدير.";F.innerHTML=inp("g1","كلمة السر");B.textContent="دخول";L.textContent="نسيت كلمة السر؟";L.onclick=()=>view("rec1")}
+ if(m==="login"){T.textContent="دخول المدير";N.textContent="أدخل كلمة السر للدخول إلى شاشة المدير."+(LS.get("fs_att_pw",null)?"":" كلمة السر المبدئية هي رقم جوال المدير، غيّرها بعد الدخول من زر «🔒 كلمة السر».");F.innerHTML=inp("g1","كلمة السر");B.textContent="دخول";L.textContent="نسيت كلمة السر؟";L.onclick=()=>view("rec1")}
  if(m==="rec1"){T.textContent="استعادة كلمة السر";N.textContent="سيُفتح واتساب برسالة فيها رمز استعادة موجّهة إلى رقم جوال المدير المسجّل. اضغط إرسال في واتساب، ثم عُد وأدخل الرمز.";F.innerHTML="";B.textContent="فتح واتساب وإرسال الرمز";L.textContent="لدي كلمة السر";L.onclick=()=>view("login")}
  if(m==="rec2"){T.textContent="أدخل الرمز وكلمة السر الجديدة";N.textContent="الرمز صالح لمدة ١٠ دقائق.";F.innerHTML=inp("g0","الرمز (٦ أرقام)","text")+inp("g1","كلمة السر الجديدة (٦ أحرف فأكثر)")+inp("g2","أعد كتابة كلمة السر الجديدة");B.textContent="تأكيد";L.textContent="إرسال رمز جديد";L.onclick=()=>view("rec1")}
  if(m==="chg"){T.textContent="تغيير كلمة السر";N.textContent="أدخل كلمة السر الحالية ثم الجديدة.";F.innerHTML=inp("g0","كلمة السر الحالية")+inp("g1","كلمة السر الجديدة (٦ أحرف فأكثر)")+inp("g2","أعد كتابة كلمة السر الجديدة");B.textContent="تغيير";L.textContent="نسيت كلمة السر الحالية؟";L.onclick=()=>view("rec1")}
@@ -440,7 +441,7 @@ function view(m){mode=m;err();const T=q("gT"),N=q("gN"),F=q("gF"),B=q("gB"),L=q(
 function done(){SS.setItem("fs_att_auth","1");g.style.display="none";const c=cb;cb=null;fails=0;c&&c()}
 q("gX").onclick=()=>{g.style.display="none";cb=null};
 q("gB").onclick=async()=>{err();
- if(mode==="chg"){const d=LS.get("fs_att_pw",null),p1=q("g1").value,p2=q("g2").value;if(!d){view("setup");return}if(Date.now()<until)return err("انتظر قليلاً ثم أعد المحاولة.");if(await H(q("g0").value,d.s)!==d.h){fails++;if(fails>=5){until=Date.now()+30000;fails=0}return err("كلمة السر الحالية غير صحيحة.")}if(p1.length<6)return err("كلمة السر لا تقل عن ٦ أحرف.");if(p1!==p2)return err("كلمتا السر غير متطابقتين.");const s=rnd(8);LS.set("fs_att_pw",{s,h:await H(p1,s),ph:PHONE});q("gN").textContent="تم تغيير كلمة السر ✓";q("gF").innerHTML="";setTimeout(()=>{g.style.display="none"},1200);return}
+ if(mode==="chg"){const d=LS.get("fs_att_pw",null),p1=q("g1").value,p2=q("g2").value;if(Date.now()<until)return err("انتظر قليلاً ثم أعد المحاولة.");if(d?(await H(q("g0").value,d.s)!==d.h):(q("g0").value.trim()!==PHONE)){fails++;if(fails>=5){until=Date.now()+30000;fails=0}return err("كلمة السر الحالية غير صحيحة.")}if(p1.length<6)return err("كلمة السر لا تقل عن ٦ أحرف.");if(p1!==p2)return err("كلمتا السر غير متطابقتين.");const s=rnd(8);LS.set("fs_att_pw",{s,h:await H(p1,s),ph:PHONE});q("gN").textContent="تم تغيير كلمة السر ✓";q("gF").innerHTML="";setTimeout(()=>{g.style.display="none"},1200);return}
  if(mode==="setup"||mode==="rec2"){
   const p1=q("g1").value,p2=q("g2").value;
   if(mode==="rec2"){const c=(q("g0").value||"").trim();if(!rec||Date.now()>rec.exp)return err("انتهت صلاحية الرمز، أرسل رمزاً جديداً.");if(await H(c,rec.salt)!==rec.h){fails++;if(fails>=5){rec=null;view("rec1");return err("محاولات كثيرة، أرسل رمزاً جديداً.")}return err("الرمز غير صحيح.")}}
@@ -448,8 +449,7 @@ q("gB").onclick=async()=>{err();
   const s=rnd(8);LS.set("fs_att_pw",{s,h:await H(p1,s),ph:PHONE});rec=null;done();return}
  if(mode==="login"){
   if(Date.now()<until)return err("انتظر "+Math.ceil((until-Date.now())/1000)+" ثانية ثم أعد المحاولة.");
-  const d=LS.get("fs_att_pw",null);if(!d){view("setup");return}
-  if(await H(q("g1").value,d.s)===d.h){done();return}
+  const d=LS.get("fs_att_pw",null);if(!d){if(q("g1").value.trim()===PHONE){done();return}}else if(await H(q("g1").value,d.s)===d.h){done();return}
   fails++;if(fails>=5){until=Date.now()+30000;fails=0;return err("محاولات كثيرة. انتظر ٣٠ ثانية.")}return err("كلمة السر غير صحيحة.")}
  if(mode==="rec1"){
   const code=String(100000+Math.floor(Math.random()*900000)),salt=rnd(6);rec={salt,h:await H(code,salt),exp:Date.now()+600000};fails=0;
@@ -457,7 +457,8 @@ q("gB").onclick=async()=>{err();
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");view("rec2")}
 };
 window.changePw=function(){if(SS.getItem("fs_att_auth")!=="1")return;cb=null;g.style.display="flex";view("chg")};
-window.needAuth=function(f){if(SS.getItem("fs_att_auth")==="1")return f();cb=f;g.style.display="flex";view(LS.get("fs_att_pw",null)?"login":"setup")};
+window.recoverPw=function(){cb=null;g.style.display="flex";view("rec1")};
+window.needAuth=function(f){if(SS.getItem("fs_att_auth")==="1")return f();cb=f;g.style.display="flex";view("login")};
 })();
 if(/s=\d{6}/.test(location.hash))showScan();else{const nv=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{};if(nv.type==="reload"){const r=LS.get("fs_att_role","");if(r==="dash")needAuth(showDash);else if(r==="scan")showScan(true)}else LS.set("fs_att_role","")}
 </script></body></html>
