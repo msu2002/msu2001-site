@@ -1229,6 +1229,7 @@ arr.forEach(s=>{const i=stops.indexOf(s);const sp=new THREE.Sprite(new THREE.Spr
 sp.scale.set(.042,.042,1);sp.position.set(s.pos[0],y+2.2+liftAt(s.pos[0],s.pos[1],y),s.pos[1]);sp.renderOrder=20;sp.visible=false;s.sprite=sp;gB.add(sp);});}
 mkRoute(stops.filter(s=>!s.up&&!s.roof),0,G.route,G.badge,true);
 mkRoute(stops.filter(s=>s.up),Y1,G.route1,G.badge1,false);
+G.f0.updateMatrixWorld(true);{const _v=new THREE.Vector3();[G.f0,G.lab0].forEach(gr=>gr.traverse(o=>{if(o===gr||!(o.isMesh||o.isSprite))return;o.getWorldPosition(_v);if(!artInPoly(ART_RING,_v.x,_v.z))o.position.y-=LIFT;}));}
 [G.f0,G.f1,G.roof,G.lab0,G.evac0,G.evac1].forEach(q=>{q.position.y=LIFT;});
 
 const referenceStops=stops.filter(stop=>!stop.roof);
