@@ -1229,7 +1229,6 @@ arr.forEach(s=>{const i=stops.indexOf(s);const sp=new THREE.Sprite(new THREE.Spr
 sp.scale.set(.042,.042,1);sp.position.set(s.pos[0],y+2.2+liftAt(s.pos[0],s.pos[1],y),s.pos[1]);sp.renderOrder=20;sp.visible=false;s.sprite=sp;gB.add(sp);});}
 mkRoute(stops.filter(s=>!s.up&&!s.roof),0,G.route,G.badge,true);
 mkRoute(stops.filter(s=>s.up),Y1,G.route1,G.badge1,false);
-G.f0.updateMatrixWorld(true);{const _v=new THREE.Vector3();[G.f0,G.lab0].forEach(gr=>gr.traverse(o=>{if(o===gr||!(o.isMesh||o.isSprite))return;o.getWorldPosition(_v);if(!artInPoly(ART_RING,_v.x,_v.z))o.position.y-=LIFT;}));}
 [G.f0,G.f1,G.roof,G.lab0,G.evac0,G.evac1].forEach(q=>{q.position.y=LIFT;});
 
 const referenceStops=stops.filter(stop=>!stop.roof);
@@ -1579,6 +1578,7 @@ window.setArchitecturalPhoto(true);
 // Batch only unanimated direct meshes with identical material and visibility
 // semantics. Labels, transparent windows, articulated people and nested groups
 // remain separate so labels and motion can still be controlled independently.
+(function lowerOutsideBuilding(){G.f0.updateMatrixWorld(true);const _v=new THREE.Vector3();[G.f0,G.lab0].forEach(gr=>gr.traverse(o=>{if(o===gr||!(o.isMesh||o.isSprite))return;o.getWorldPosition(_v);if(!artInPoly(ART_RING,_v.x,_v.z)){o.position.y-=LIFT;if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width<30){const w=o.geometry.parameters.width,h=o.geometry.parameters.height;o.scale.set(Math.max(.2,(w-.9)/w),Math.max(.2,(h-.9)/h),1);}}}));G.f0.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.attributes.position&&o.position.x===0&&o.position.z===0&&o.rotation.y===0&&o.scale.x===1&&o.parent===G.f0){if(o.geometry.parameters||o.geometry.userData._sh){o.geometry=o.geometry.clone();}const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){if(!artInPoly(ART_RING,a.getX(i),a.getZ(i)))a.setY(i,a.getY(i)-LIFT);}a.needsUpdate=true;o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox();}});})();
 (function batchStaticScene(){
   let removed=0,added=0;
   for(const root of Object.values(G)){
@@ -1603,6 +1603,8 @@ window.setArchitecturalPhoto(true);
   }
   window.__batchStats={removed,added};
 })();
+
+(function lowerBatchedOutside(){[G.f0,G.lab0].forEach(gr=>gr.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.name!=='static_batch')return;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){if(!artInPoly(ART_RING,a.getX(i),a.getZ(i)))a.setY(i,a.getY(i)-LIFT);}a.needsUpdate=true;o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox();}));})();
 
 
 // ---- motion.js ----
