@@ -32,26 +32,26 @@ const K='etemad_demo_v1';let S;try{S=JSON.parse(localStorage.getItem(K))||{c:[]}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),A=$('#app');let view='M',cur=null,tcirc=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SAMPLE="أ. عبدالله القحطاني\nأ. محمد الشهري\nأ. سعد العمري\nأ. فهد الأسمري\nأ. خالد البيشي\nأ. ناصر العامدي";
+const SAMPLE="أ. عبدالله السبيل\nأ. محمد العواجي\nأ. سعد المزيد\nأ. فهد الخليف\nأ. خالد العواجي\nأ. ناصر السبيل";
 function nav(v){view=v;$('#nM').className=v=='M'?'on':'';$('#nT').className=v=='T'?'on':'';cur=null;tcirc=null;draw()}
 $('#nM').onclick=()=>nav('M');$('#nT').onclick=()=>nav('T');
 function stats(c){const d=c.t.filter(t=>t.sig).length;return{d,n:c.t.length,p:c.t.length?Math.round(d*100/c.t.length):0}}
 function draw(){view=='M'?(cur!=null?detail():mgr()):teacher()}
 function mgr(){A.innerHTML=`<div class="card"><h2>تعميم جديد</h2><label>عنوان التعميم</label><input id="ti" value="تعميم إداري: الاستعداد للاختبارات">
 <label>نص التعميم</label><textarea id="tx">نأمل من الزملاء الاطلاع على الجدول المرفق والالتزام بالمواعيد، والتوقيع بما يفيد العلم.</textarea>
-<label>أسماء المعلمين (اسم في كل سطر)</label><textarea id="nm">${SAMPLE}</textarea><div class="row" style="margin-top:12px"><button class="btn" id="mk">إنشاء التعميم وتوليد الروابط</button></div></div>
+<label>اسم مدير المدرسة</label><input id="mg" value="صالح بن علي الخليوي"><label>أسماء المعلمين (اسم في كل سطر)</label><textarea id="nm">${SAMPLE}</textarea><div class="row" style="margin-top:12px"><button class="btn" id="mk">إنشاء التعميم وتوليد الروابط</button></div></div>
 <div class="card"><h2>التعاميم السابقة</h2>${S.c.length?S.c.map((c,i)=>{const s=stats(c);return`<div class="item" data-i="${i}"><div><b>${esc(c.title)}</b><div style="font-size:12px;color:var(--mut)">${c.date}</div></div><div style="min-width:130px"><div class="bar"><i style="width:${s.p}%"></i></div><small>${s.d} من ${s.n} (${s.p}%)</small></div></div>`}).join(''):'<div class="empty">لا توجد تعاميم بعد</div>'}</div>`;
 $('#mk').onclick=()=>{const names=$('#nm').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!names.length||!$('#ti').value.trim())return alert('أدخل العنوان وأسماء المعلمين');
-S.c.unshift({id:Date.now().toString(36),title:$('#ti').value.trim(),text:$('#tx').value.trim(),date:new Date().toLocaleDateString('ar-SA'),t:names.map(n=>({n}))});save();cur=0;draw()};
+S.c.unshift({id:Date.now().toString(36),mgr:($('#mg').value||'').trim(),title:$('#ti').value.trim(),text:$('#tx').value.trim(),date:new Date().toLocaleDateString('ar-SA'),t:names.map(n=>({n}))});save();cur=0;draw()};
 document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{cur=+e.dataset.i;draw()})}
 function detail(){const c=S.c[cur],s=stats(c);A.innerHTML=`<div class="card"><div class="row noprint"><button class="btn l s" id="bk">← رجوع</button><button class="btn g s" id="pr">طباعة / حفظ PDF</button><button class="btn l s" id="rm">تذكير بالمتأخرين</button></div>
-<h2 style="margin-top:12px">${esc(c.title)}</h2><div class="circ">${esc(c.text)}</div><p><b>${s.d}</b> من <b>${s.n}</b> وقّعوا (${s.p}%)</p><div class="bar"><i style="width:${s.p}%"></i></div>
+<h2 style="margin-top:12px">${esc(c.title)}</h2><div class="circ">${esc(c.text)}${c.mgr?'\n\nمدير المدرسة: '+esc(c.mgr):''}</div><p><b>${s.d}</b> من <b>${s.n}</b> وقّعوا (${s.p}%)</p><div class="bar"><i style="width:${s.p}%"></i></div>
 <table style="margin-top:10px"><tr><th>المعلم</th><th>الحالة</th><th>التوقيع</th><th>الوقت</th><th class="noprint"></th></tr>${c.t.map((t,j)=>`<tr><td>${esc(t.n)}</td><td><span class="tag ${t.sig?'y':'n'}">${t.sig?'وقّع':'لم يوقّع'}</span></td><td>${t.sig?`<img class="sig" src="${t.sig}">`:'—'}</td><td style="font-size:12px">${t.at||'—'}</td><td class="noprint">${t.sig?'':`<button class="btn s" data-j="${j}">فتح كمعلم</button>`}</td></tr>`).join('')}</table></div>`;
 $('#bk').onclick=()=>{cur=null;draw()};$('#pr').onclick=()=>print();$('#rm').onclick=()=>{const l=c.t.filter(t=>!t.sig).map(t=>t.n);alert(l.length?'سيُرسل تذكير إلى:\n'+l.join('\n')+'\n\n(الإرسال عبر واتساب سيُفعَّل في النسخة الفعلية)':'الجميع وقّع ✓')};
 document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{tcirc={ci:cur,j:+b.dataset.j};view='T';$('#nM').className='';$('#nT').className='on';draw()})}
 function teacher(){if(!tcirc){const open=[];S.c.forEach((c,ci)=>c.t.forEach((t,j)=>{if(!t.sig)open.push([ci,j])}));A.innerHTML=`<div class="card"><h2>واجهة المعلم (محاكاة)</h2><p style="color:var(--mut)">في النسخة الفعلية يصل المعلم برابط خاص باسمه. هنا اختر معلماً لتجرّب.</p>${open.length?open.map(([ci,j])=>`<div class="item" data-ci="${ci}" data-j="${j}"><span>${esc(S.c[ci].t[j].n)} — <small>${esc(S.c[ci].title)}</small></span><button class="btn s">فتح</button></div>`).join(''):'<div class="empty">لا توجد تعاميم بانتظار التوقيع. أنشئ تعميماً من لوحة المدير.</div>'}</div>`;
 document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{tcirc={ci:+e.dataset.ci,j:+e.dataset.j};draw()});return}
-const c=S.c[tcirc.ci],t=c.t[tcirc.j];A.innerHTML=`<div class="card"><h2>${esc(c.title)}</h2><div class="circ">${esc(c.text)}</div><label>الاسم</label><input value="${esc(t.n)}" readonly>
+const c=S.c[tcirc.ci],t=c.t[tcirc.j];A.innerHTML=`<div class="card"><h2>${esc(c.title)}</h2><div class="circ">${esc(c.text)}${c.mgr?'\n\nمدير المدرسة: '+esc(c.mgr):''}</div><label>الاسم</label><input value="${esc(t.n)}" readonly>
 <label>التوقيع (ارسم بإصبعك أو الماوس)</label><canvas id="cv"></canvas><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="ok" style="width:auto"> اطلعتُ على التعميم وأقرّ بذلك</label>
 <div class="row" style="margin-top:12px"><button class="btn g" id="sv">اعتماد التوقيع</button><button class="btn l" id="cl">مسح</button><button class="btn l" id="bk2">إلغاء</button></div></div>`;
 const cv=$('#cv'),r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=400;const x=cv.getContext('2d');x.scale(2,2);x.lineWidth=2.4;x.lineCap='round';x.strokeStyle='#12302f';let d=0,dirty=0;
