@@ -252,9 +252,11 @@ $('#snd').onclick=()=>{S.sfx=!S.sfx;save();settings()};
 $('#full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){$('#hint').textContent='ملء الشاشة غير متاح هنا.'}};
 document.addEventListener('fullscreenchange',()=>$('#full').setAttribute('aria-pressed',!!document.fullscreenElement));
 $('#done').onclick=()=>$('#set').classList.remove('on');
+window.KH={IMG,S,CATS,say,stop,show,party,pick,mix,quiet};
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 }
 </script>
+<script src="/game/more.js"></script>
 </body>
 </html>
