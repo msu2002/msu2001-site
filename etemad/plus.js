@@ -50,7 +50,7 @@ const how=(c,t)=>t.via=='g'?(c.pin?'رابط المجموعة + رقم سري':'
 function auditView(c){track(c);const m=modal(`<h3 style="margin:0 0 8px">سجل التدقيق</h3><div style="text-align:right;font-size:12px;max-height:60vh;overflow:auto">${c.t.filter(t=>t.sig).map(t=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><b>${esc(t.n)}</b><br>${fmt(t.ts||0)} • ${how(c,t)}${t.dev?' • '+esc(t.dev):''}${t.pv?'<br>بصمة التوقيع: <code>'+esc(t.pv)+'</code>':''}</div>`).join('')}<h4>الأحداث</h4>${c.log.slice().sort((a,b)=>b.at-a.at).map(x=>`<div style="padding:3px 0">${fmt(x.at)} — ${esc(x.a)}</div>`).join('')}</div>`);m.querySelector('.mb').style.maxWidth='560px'}
 
 /* ===== تصدير Excel ===== */
-async function xlsxOut(c){await loadJS('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',()=>window.ExcelJS);
+async function xlsxOut(c,ret){await loadJS('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',()=>window.ExcelJS);
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('التوقيعات',{views:[{rightToLeft:true}],pageSetup:{paperSize:9,fitToPage:true,fitToHeight:0}}),s=stats(c);
  ws.columns=[6,28,18,12,18,22,22].map(width=>({width}));
  const line=(r,v,z)=>{ws.mergeCells(r,1,r,7);const x=ws.getCell(r,1);x.value=v;x.font={bold:true,size:z};x.alignment={horizontal:'center',vertical:'middle',wrapText:true}};
@@ -59,7 +59,7 @@ async function xlsxOut(c){await loadJS('https://cdnjs.cloudflare.com/ajax/libs/e
  line(2,c.title,14);line(3,`مدير المدرسة: ${c.mgr||'—'} • ${c.date} • وقّع ${s.d} من ${s.n} (${s.p}%)`,11);
  ws.getRow(5).values=['م','المعلم','القسم','الحالة','التوقيع','الوقت','طريقة التوقيع'];ws.getRow(5).eachCell(x=>{x.font={bold:true,color:{argb:'FFFFFFFF'}};x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF005C29'}}});
  c.t.forEach((t,i)=>{const r=ws.getRow(6+i);r.values=[i+1,t.n,t.d||'',stTx[stOf(c,t)],'',t.sig?fmt(t.ts||0):'',t.sig?how(c,t):''];r.height=34;r.alignment={vertical:'middle'};if(t.sig)ws.addImage(wb.addImage({base64:t.sig,extension:'png'}),{tl:{col:4.05,row:5.05+i},ext:{width:110,height:40}})});
- dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'etemad-'+c.id+'.xlsx')}
+ const bl=new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});if(ret)return bl;dl(bl,'etemad-'+c.id+'.xlsx')}
 document.head.appendChild(el('<style>.ph{display:none}@media print{.ph{display:flex;align-items:center;gap:12px;border-bottom:2px solid #005C29;padding-bottom:8px}.ph img{height:70px}}</style>'));
 
 /* ===== صفحة التعميم ===== */

@@ -1,4 +1,4 @@
-const C='etemad-v1',F=['/etemad/','/etemad/plus.js'];
+const C='etemad-v2',F=['/etemad/','/etemad/plus.js','/etemad/save.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||!F.includes(u.pathname))return;
