@@ -50,7 +50,7 @@ const base=()=>location.href.split(/[?#]/)[0];
 function normPh(p){let d=String(p||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^05\d{8}$/.test(d))d='966'+d.slice(1);else if(/^5\d{8}$/.test(d))d='966'+d;return /^\d{8,15}$/.test(d)?d:''}
 const isPh=v=>/^[\d\s+\-()٠-٩]+$/.test(v)&&!!normPh(v);
 function parseRoster(txt){return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const parts=l.split(/[|\t,،;]+/).map(x=>x.trim()).filter(Boolean);let ph='';const nm=[];parts.forEach(p=>{if(!ph&&isPh(p))ph=normPh(p);else nm.push(p)});return{n:nm.join(' ').trim()||'—',ph}})}
-const rosterTxt=ro=>ro.map(r=>r.n+(r.ph?' | '+r.ph:'')).join('\n');
+let rosterTxt=ro=>ro.map(r=>r.n+(r.ph?' | '+r.ph:'')).join('\n');
 const loadJS=(src,t)=>t()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('تعذّر تحميل المكتبة (تحقق من الاتصال)'));document.head.appendChild(s)});
 const loadX=()=>loadJS('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX);
 const loadQ=()=>loadJS('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',()=>window.qrcode);
@@ -80,7 +80,7 @@ const useWeb=()=>{try{const v=localStorage.getItem('etemad_waweb');if(v!=null)re
 const waUrl=(c,t,rem)=>(useWeb()?'https://web.whatsapp.com/send?phone='+t.ph+'&text=':'https://wa.me/'+t.ph+'?text=')+encodeURIComponent(waMsg(c,t,rem));
 const FILES={},MAXF=5*1024*1024,FT=['application/pdf','image/png','image/jpeg','image/webp'];
 const gLink=c=>base()+'?g='+c.gtok;
-const gMsg=c=>`السلام عليكم ورحمة الله وبركاته\nالزملاء الكرام، تعميم من إدارة المدرسة بعنوان: «${c.title}»\nافتح الرابط، واختر اسمك، ثم وقّع:\n${gLink(c)}\n${c.exp?'صالح حتى: '+fmt(c.exp)+'\n':''}${c.mgr?'مدير المدرسة: '+c.mgr:''}`;
+const gMsg=c=>`السلام عليكم ورحمة الله وبركاته\nالزملاء الكرام، تعميم من إدارة المدرسة بعنوان: «${c.title}»\nافتح الرابط، واختر اسمك، ${c.pin?'واكتب رقمك السري، ':''}ثم وقّع:\n${gLink(c)}\n${c.exp?'صالح حتى: '+fmt(c.exp)+'\n':''}${c.mgr?'مدير المدرسة: '+c.mgr:''}`;
 const attHtml=f=>!f||!f.url?'':`<div style="margin-top:10px">${f.type=='application/pdf'?'':`<img src="${esc(f.url)}" alt="مرفق التعميم" style="max-width:100%;border-radius:10px;display:block;margin-bottom:8px">`}<a class="btn l s noprint" style="display:inline-block;text-decoration:none" href="${esc(f.url)}" target="_blank" rel="noopener">📎 فتح المرفق: ${esc(f.name)}</a></div>`;
 const attOf=(c,q)=>!c.file?null:c.srv?{name:c.file.name,type:c.file.type,url:API+'file?'+q}:FILES[c.id]||null;
 function stats(c){const d=c.t.filter(t=>t.sig).length;return{d,n:c.t.length,p:c.t.length?Math.round(d*100/c.t.length):0}}
@@ -111,21 +111,21 @@ if('contacts' in navigator&&'ContactsManager' in window){$('#cp').hidden=false;$
 document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{$('#ex').value=dtl(Date.now()+(+b.dataset.h)*36e5)});
 bindKey(()=>{$('#sv').checked=true});
 $('#gr').onchange=()=>{$('#gw').hidden=!$('#gr').checked};
-$('#mk').onclick=async()=>{const ro=parseRoster($('#nm').value),title=$('#ti').value.trim();if(!ro.length||!title)return alert('أدخل العنوان وأسماء المعلمين');
+$('#mk').onclick=async()=>{const all=parseRoster($('#nm').value),ro=typeof px!='undefined'?px.pick(all):all,title=$('#ti').value.trim();if(!ro.length||!title)return alert('أدخل العنوان وأسماء المعلمين');
  const oc=$('#oc').checked,oq=$('#oq').checked;if(!oc&&!oq)return alert('اختر طريقة تحقق: رمز أو باركود');
  const exp=new Date($('#ex').value).getTime();if(!exp||exp<Date.now()+6e4)return alert('حدّد وقت انتهاء صحيحاً في المستقبل');
- const id=hex(rnd(5)),t=ro.map((r,i)=>({n:r.n,ph:r.ph,tok:id+'.'+i+'.'+hex(rnd(12)),code:mkCode()}));
+ const id=hex(rnd(5)),t=ro.map((r,i)=>({n:r.n,d:r.d,ph:r.ph,tok:id+'.'+i+'.'+hex(rnd(12)),code:mkCode()}));
  const c={id,mgr:($('#mg').value||'').trim(),title,text:$('#tx').value.trim(),date:new Date().toLocaleDateString('ar-SA'),exp,oc,oq,srv:0,t};
  const af=$('#af').files[0];if(af){if(!FT.includes(af.type))return alert('المرفق يجب أن يكون PDF أو صورة PNG أو JPG أو WEBP');if(af.size>MAXF)return alert('حجم المرفق أكبر من 5 ميجا');c.file={name:af.name,type:af.type};FILES[id]={name:af.name,type:af.type,url:URL.createObjectURL(af)}}
- if($('#gr').checked){c.grp=1;c.gtok=id+'.g.'+hex(rnd(12))}
+ if($('#gr').checked){c.grp=1;c.gtok=id+'.g.'+hex(rnd(12));if($('#pn')&&$('#pn').checked){c.pin=1;t.forEach(x=>x.pin=px.pinOf(x))}}
  $('#mk').disabled=true;
- if($('#sv').checked){try{const tt=await Promise.all(t.map(async x=>({n:x.n,tk:await sha(x.tok),h:await sha(x.tok+':'+x.code)})));if(af)await upload(id,exp,af);await api('create',{mgr:1,body:{id,title,text:c.text,mgr:c.mgr,exp,t:tt,file:c.file||null,g:c.grp?await sha(c.gtok):null}});c.srv=1}catch(e){if(!confirm('تعذّر النشر على الخادم: '+errTx(e)+'\nهل تُنشئ التعميم بالوضع التجريبي المحلي؟')){$('#mk').disabled=false;return}}}
+ if($('#sv').checked){try{const tt=await Promise.all(t.map(async(x,i)=>({n:x.n,tk:await sha(x.tok),h:await sha(x.tok+':'+x.code),p:c.pin?await sha(id+':'+i+':'+x.pin):undefined})));if(af)await upload(id,exp,af);await api('create',{mgr:1,body:{id,title,text:c.text,mgr:c.mgr,exp,t:tt,file:c.file||null,g:c.grp?await sha(c.gtok):null,pin:c.pin?1:0}});c.srv=1}catch(e){if(!confirm('تعذّر النشر على الخادم: '+errTx(e)+'\nهل تُنشئ التعميم بالوضع التجريبي المحلي؟')){$('#mk').disabled=false;return}}}
  else if(af)alert('المرفق سيظهر في هذا المتصفح فقط حتى إغلاق الصفحة. ليصل المعلمين فعّل النشر على الخادم.');
- try{localStorage.setItem(RK,JSON.stringify(ro))}catch(e){}
+ try{localStorage.setItem(RK,JSON.stringify(all))}catch(e){}
  S.c.unshift(c);save();cur=0;draw()};
 document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{cur=+e.dataset.i;draw()})}
 async function upload(cid,exp,f){let k='';try{k=sessionStorage.getItem('etemad_key')||''}catch(e){}const r=await fetch(API+'file?cid='+cid+'&exp='+exp+'&name='+encodeURIComponent(f.name.slice(0,100)),{method:'POST',headers:{'content-type':f.type,'x-etemad-key':encodeURIComponent(k.trim().normalize('NFC'))},body:f});if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw Error(j.error||('HTTP '+r.status))}}
-async function syncSrv(c){const j=await api('status?cid='+c.id,{mgr:1});let ch=0;for(const s of j.s){const t=c.t[s.i];if(t&&!t.sig&&!(s.at&&s.at===t.skip)){const g=await api('sig?cid='+c.id+'&i='+s.i,{mgr:1});if(g.at===t.skip)continue;t.sig=g.sig;t.at=fmt(g.at);t.ts=g.at;t.via=g.g?'g':'';t.rev=1;ch=1}}if(ch)save();return ch}
+async function syncSrv(c){const j=await api('status?cid='+c.id,{mgr:1});let ch=0;for(const s of j.s){const t=c.t[s.i];if(t&&!t.sig&&!(s.at&&s.at===t.skip)){const g=await api('sig?cid='+c.id+'&i='+s.i,{mgr:1});if(g.at===t.skip)continue;t.sig=g.sig;t.at=fmt(g.at);t.ts=g.at;t.via=g.g?'g':'';t.dev=g.dev;t.pv=g.p;t.rev=1;ch=1}}if(ch)save();return ch}
 function detail(){clearInterval(poll);if(cur==null||view!='M')return;const c=S.c[cur];ens(c);const s=stats(c),pend=c.t.map((t,j)=>[t,j]).filter(([t])=>t.ph&&!t.sig&&stOf(c,t)=='n'),nxt=pend.filter(([t])=>!t.sent);
 A.innerHTML=`<div class="card"><div class="row noprint"><button class="btn l s" id="bk">← رجوع</button><button class="btn g s" id="pr">طباعة / حفظ PDF</button><button class="btn s" id="nx" ${nxt.length?'':'disabled'}>💬 إرسال التالي بواتساب (${nxt.length})</button><button class="btn l s" id="rm" ${pend.length?'':'disabled'}>🔔 تذكير بالمتأخرين (${pend.length})</button>${c.grp?'<button class="btn g s" id="gs">👥 إرسال للمجموعة</button><button class="btn l s" id="gc">🔗 نسخ رابط المجموعة</button><button class="btn l s" id="gq">QR المجموعة</button>':''}${c.oq?'<button class="btn l s" id="pq">🔳 طباعة الباركودات</button>':''}${c.srv?'<button class="btn l s" id="rf">🔄 تحديث</button>':''}</div><label class="chk noprint"><input type="checkbox" id="ww" ${useWeb()?'checked':''}> فتح واتساب ويب مباشرة (للكمبيوتر)</label>${c.srv?`<div class="noprint">${keyUI()}</div>`:''}
 <h2 style="margin-top:12px">${esc(c.title)}</h2><div class="circ">${esc(c.text)}${c.mgr?'\n\nمدير المدرسة: '+esc(c.mgr):''}</div>${attHtml(attOf(c,'t='+c.t[0].tok))}<p><b>${s.d}</b> من <b>${s.n}</b> وقّعوا (${s.p}%)${c.exp?` • ينتهي ${fmt(c.exp)}`:''}</p><div class="bar"><i style="width:${s.p}%"></i></div>
@@ -144,10 +144,10 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const t=c.t
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{const j=+b.dataset.n,t=c.t[j];if(!confirm('إنشاء رمز جديد لـ '+t.n+' وإلغاء الرمز القديم؟'))return;const nc=mkCode();if(c.srv){try{await api('renew',{mgr:1,body:{cid:c.id,i:j,h:await sha(t.tok+':'+nc)}})}catch(e){return alert('تعذّر التجديد على الخادم: '+errTx(e))}}t.code=nc;t.rev=0;t.sent=0;save();detail()});
 document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{tcirc={ci:cur,j:+b.dataset.j};view='T';$('#nM').className='';$('#nT').className='on';draw()});
 if($('#pq'))$('#pq').onclick=async()=>{try{const cards=await Promise.all(c.t.map(async t=>t.sig?'':`<div class="q">${await qrSvg(linkOf(t,1))}<b>${esc(t.n)}</b><div style="font-size:11px">${c.exp?'حتى '+fmt(c.exp):''}</div></div>`));const o=document.createElement('div');o.className='pov';o.innerHTML=`<div class="noprint row" style="margin-bottom:10px"><button class="btn" id="pp">طباعة</button><button class="btn l" id="pc">إغلاق</button></div><h3>${esc(c.title)}</h3><div class="g">${cards.join('')}</div>`;document.body.appendChild(o);const cl=()=>{o.remove();document.body.classList.remove('pv')};$('#pc').onclick=cl;$('#pp').onclick=()=>{document.body.classList.add('pv');print()};window.onafterprint=cl}catch(e){alert(e.message)}};
-if(c.srv){bindKey();const rf=async(q)=>{try{if(await syncSrv(c)){detail()}else if(!q)$('#ks').textContent='لا توجد توقيعات جديدة'}catch(e){if($('#ks'))$('#ks').textContent='⚠️ '+errTx(e)}};$('#rf').onclick=()=>rf(0);rf(1);poll=setInterval(()=>rf(1),20000)}}
+if(c.srv){bindKey();const rf=async(q)=>{try{if(await syncSrv(c)){detail()}else if(!q)$('#ks').textContent='لا توجد توقيعات جديدة'}catch(e){if($('#ks'))$('#ks').textContent='⚠️ '+errTx(e)}};$('#rf').onclick=()=>rf(0);rf(1);poll=setInterval(()=>rf(1),60000)}}
 /* ===== واجهة المعلم ===== */
 function done(msg){A.innerHTML=`<div class="card"><div class="empty" style="font-size:20px">${msg}</div><div class="row" style="justify-content:center"><button class="btn" id="h">رجوع</button></div></div>`;$('#h').onclick=()=>{tcirc=null;const q=new URLSearchParams(location.search);if(q.get('t')||q.get('g'))location.href=base();else draw()}}
-function signForm(info,k,onSign,needCode){A.innerHTML=`<div class="card"><h2>${esc(info.title)}</h2><div class="circ">${esc(info.text)}${info.mgr?'\n\nمدير المدرسة: '+esc(info.mgr):''}</div>${attHtml(info.att)}<label>الاسم</label><input value="${esc(info.name)}" readonly>${needCode?`<label>رمز التحقق (6 أرقام) — وصلك مع الرسالة</label><input id="kd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${esc(k)}" style="letter-spacing:6px;text-align:center;font-size:20px">`:''}${info.exp?`<div style="font-size:12px;color:var(--mut);margin-top:6px">ينتهي الرابط: ${fmt(info.exp)}</div>`:''}
+function signForm(info,k,onSign,needCode){A.innerHTML=`<div class="card"><h2>${esc(info.title)}</h2><div class="circ">${esc(info.text)}${info.mgr?'\n\nمدير المدرسة: '+esc(info.mgr):''}</div>${attHtml(info.att)}<label>الاسم</label><input value="${esc(info.name)}" readonly>${needCode?`<label>${info.pin?'رقمك السري الثابت (6 أرقام)':'رمز التحقق (6 أرقام) — وصلك مع الرسالة'}</label><input id="kd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${esc(k)}" style="letter-spacing:6px;text-align:center;font-size:20px">`:''}${info.exp?`<div style="font-size:12px;color:var(--mut);margin-top:6px">ينتهي الرابط: ${fmt(info.exp)}</div>`:''}
 <label>التوقيع (ارسم بإصبعك أو الماوس)</label><canvas id="cv"></canvas><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="ok" style="width:auto"> اطلعتُ على التعميم وأقرّ بذلك</label>
 <div class="row" style="margin-top:12px"><button class="btn g" id="sv">اعتماد التوقيع</button><button class="btn l" id="cl">مسح</button>${needCode?'':'<button class="btn l" id="bk2">إلغاء</button>'}</div></div>`;
 const cv=$('#cv'),r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=400;const x=cv.getContext('2d');x.scale(2,2);x.lineWidth=2.4;x.lineCap='round';x.strokeStyle='#12302f';let d=0,dirty=0;
@@ -167,17 +167,17 @@ async function tokenView(tok,k){document.querySelector('nav').style.display='non
  signForm(info,k,async(code,sig)=>{if(loc){const{c,t}=loc;if(t.sig||t.rev)throw Error('signed');if(c.exp&&Date.now()>c.exp)throw Error('expired');if(code!==t.code){t.fails=(t.fails||0)+1;if(t.fails>=5)t.rev=1;save();throw Error(t.rev?'locked':'bad_code')}t.sig=sig;t.at=fmt(Date.now());t.rev=1;save()}else await api('sign',{body:{t:tok,k:code,sig,ack:1}})},1)}
 async function groupView(g){document.querySelector('nav').style.display='none';const dm=document.querySelector('.demo');if(dm)dm.style.display='none';
  const c=S.c.find(x=>x.gtok===g&&!x.srv);let info;
- if(c){info={state:Date.now()>c.exp?'expired':'open',title:c.title,text:c.text,mgr:c.mgr,exp:c.exp,att:attOf(c),names:c.t.map((t,i)=>({i,n:t.n,signed:!!t.sig}))}}
+ if(c){info={pin:c.pin,state:Date.now()>c.exp?'expired':'open',title:c.title,text:c.text,mgr:c.mgr,exp:c.exp,att:attOf(c),names:c.t.map((t,i)=>({i,n:t.n,signed:!!t.sig}))}}
  else{try{info=await api('g?g='+encodeURIComponent(g));if(info.file)info.att={name:info.file.name,type:info.file.type,url:API+'file?g='+encodeURIComponent(g)}}catch(e){return done(e.code==503?'⚠️ الخدمة غير مفعّلة حالياً.':'⚠️ الرابط غير صالح.')}}
  if(info.state!='open')return done('⏰ انتهت صلاحية هذا الرابط. تواصل مع إدارة المدرسة.');
  const open=info.names.filter(x=>!x.signed);
  A.innerHTML=`<div class="card"><h2>${esc(info.title)}</h2><p style="color:var(--mut)">اختر اسمك أنت فقط:</p>${open.length?open.map(x=>`<div class="item" data-i="${x.i}"><span>${esc(x.n)}</span><button class="btn s">هذا أنا</button></div>`).join(''):'<div class="empty">وقّع الجميع ✓</div>'}</div>`;
  document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{const i=+e.dataset.i,name=info.names.find(x=>x.i===i).n;if(!confirm('أنت '+name+'؟'))return;
-  signForm({...info,name},'',async(_,sig)=>{if(c){const t=c.t[i];if(t.sig)throw Error('signed');t.sig=sig;t.ts=Date.now();t.at=fmt(t.ts);t.via='g';t.rev=1;save()}else await api('gsign',{body:{g,i,sig,ack:1}})},0);
+  signForm({...info,name},'',async(k,sig)=>{if(c){const t=c.t[i];if(t.sig)throw Error('signed');if(c.pin&&k!==t.pin)throw Error('bad_code');t.sig=sig;t.ts=Date.now();t.at=fmt(t.ts);t.via='g';t.rev=1;save()}else await api('gsign',{body:{g,i,sig,k,ack:1}})},info.pin?1:0);
   if($('#bk2'))$('#bk2').onclick=()=>groupView(g)})}
-const qp=new URLSearchParams(location.search);if(qp.get('g'))groupView(qp.get('g'));else if(qp.get('t'))tokenView(qp.get('t'),qp.get('k')||'');else draw();
+addEventListener('DOMContentLoaded',()=>{const qp=new URLSearchParams(location.search);if(qp.get('g'))groupView(qp.get('g'));else if(qp.get('t'))tokenView(qp.get('t'),qp.get('k')||'');else draw()});
 draw();
 (function(){var r=document.documentElement,b=document.getElementById('th');function ap(m){r.setAttribute('data-theme',m);b.textContent=m=='dark'?'☀️':'🌙'}
 var m='dark';try{m=localStorage.getItem('etemad_theme')||'dark'}catch(e){}
 ap(m);b.onclick=function(){m=m=='dark'?'light':'dark';ap(m);try{localStorage.setItem('etemad_theme',m)}catch(e){}}})();
-</script></body></html>
+</script><script src="/etemad/plus.js"></script></body></html>
