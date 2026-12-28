@@ -11,7 +11,7 @@ export async function onRequest({request,env,params}){
  const kv=env.ETEMAD_KV,mk=env.ETEMAD_MANAGER_KEY;
  if(!kv||!mk)return J({error:'not_configured'},503);
  const path=[].concat(params.path||[]).join('/'),u=new URL(request.url),m=request.method;
- const mgr=()=>eq(request.headers.get('x-etemad-key')||'',mk);
+ const mgr=()=>{let g=request.headers.get('x-etemad-key')||'';try{g=decodeURIComponent(g)}catch(e){}return eq(g.trim().normalize('NFC'),String(mk).trim().normalize('NFC'))};
  const need=()=>mgr()?null:J({error:'unauthorized'},401);
  // ---- المدير ----
  if(path==='ping'&&m==='GET')return need()||J({ok:true});
