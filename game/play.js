@@ -35,11 +35,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bunny{position:absolute;width:min(20vw,15vh);aspect-ratio:1;object-fit:contain;border-radius:50%;transition:left .5s,top .5s;pointer-events:none}
 .go-btn{min-width:min(60vw,50vh);min-height:72px;background:var(--go);color:#fff}
 @media (max-height:460px){#mx{gap:1vmin}#mx h2{margin-top:0;font-size:24px}.tabs button{min-height:40px}#mx .tile{flex-direction:row;gap:8px;font-size:17px}#mx .tile b{font-size:30px}}
+/* الحركة هنا هي اللعبة نفسها، فتبقى حتى لو كانت تأثيرات الجهاز متوقفة */
+.stage .bln{animation:up 7s linear var(--d) infinite!important}.stage .fish{animation:swim var(--t) ease-in-out var(--d) infinite alternate!important}
+.stage .car{animation:drive 3s linear infinite!important}.stage.go .car{animation:none!important}
+.stage .bln.pop,.stage .fish.got{animation-play-state:paused!important}.stage .walker{transition:top 2.500s ease-in-out!important}
 </style>`);
 
 /* ١ فرقع البالون */
 function balloons(){const C={red:'#e5392f',blue:'#2f74e0',yellow:'#ffd21f',green:'#34a853'},keys=Object.keys(C);let t,n=0;
- B.innerHTML=`<div class="say" id="st"></div><div class="stage">${Array.from({length:8},(_,i)=>`<button class="bln" data-c="${keys[i%4]}" aria-label="بالون" style="background:${C[keys[i%4]]};left:${(i%4)*24+4}%;animation-delay:-${(i*2.300%7).toFixed(1)}s"></button>`).join('')}</div>`;
+ B.innerHTML=`<div class="say" id="st"></div><div class="stage">${Array.from({length:8},(_,i)=>`<button class="bln" data-c="${keys[i%4]}" aria-label="بالون" style="background:${C[keys[i%4]]};left:${(i%4)*24+4}%;--d:-${(i*2.300%7).toFixed(1)}s"></button>`).join('')}</div>`;
  const next=()=>{t=pick(keys.filter(k=>k!==t));const c=CATS[3].items.find(a=>a.id===t);q('#st').textContent='فرقع البالون '+c.the;say(['w_'+t])};
  each('.bln',b=>b.onclick=()=>{if(b.dataset.c===t){b.classList.add('pop');n++;later(()=>b.classList.remove('pop'),1500);if(n>=5){praise();win(1400)}else{next()}}else{say(['n_'+b.dataset.c])}});next()}
 
@@ -56,7 +60,7 @@ let cur2;
 
 /* ٣ صيد السمك بالترتيب */
 function fishing(){let c=0;
- B.innerHTML=`<div class="say">اصطد السمك بالترتيب من ١ إلى ٥</div><div class="stage" style="background:linear-gradient(#bfe7f7,#5aa9d6)">${mix([1,2,3,4,5]).map((n,i)=>`<button class="fish" data-n="${n}" aria-label="سمكة ${n}" style="top:${i*19+2}%;animation-duration:${5+i%3*1.400}s;animation-delay:-${i*1.700}s"><i>${['🐠','🐟','🐡'][i%3]}</i><b>${D[n]}</b></button>`).join('')}</div>`;
+ B.innerHTML=`<div class="say">اصطد السمك بالترتيب من ١ إلى ٥</div><div class="stage" style="background:linear-gradient(#bfe7f7,#5aa9d6)">${mix([1,2,3,4,5]).map((n,i)=>`<button class="fish" data-n="${n}" aria-label="سمكة ${n}" style="top:${i*19+2}%;--t:${5+i%3*1.400}s;--d:-${i*1.700}s"><i>${['🐠','🐟','🐡'][i%3]}</i><b>${D[n]}</b></button>`).join('')}</div>`;
  tts('num.0');
  each('.fish',f=>f.onclick=()=>{if(+f.dataset.n===c+1){tts('num.'+c);c++;f.classList.add('got');if(c===5){later(praise,900);win(2200)}}else{bounce(f.querySelector('b'),'hop');tts('misc.6')}})}
 
