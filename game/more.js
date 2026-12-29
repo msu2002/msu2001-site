@@ -136,4 +136,5 @@ let ad=0,order=[],stars=0;function manners(){if(ad>=order.length){order=mix(AD);
 const GAMES=[['🔊','من صاحب الصوت؟',sound,'#d3ecf9'],['🃏','الذاكرة',memory,'#e6def8'],['🧩','ركّب الصورة',puzzle,'#fff0c9'],['🧺','رتّب السلة',basket,'#e0f1cf'],['🔷','ضع الشكل مكانه',shapes,'#ffe3d3'],['🔢','عدّ معي',count,'#ffdcd8'],['✏️','تتبّع الحرف',trace,'#dff3ee'],['🎨','لوّن بلمسة',paint,'#fbe4f1'],['🕌','آدابي اليومية',manners,'#e9efd8']].map(([i,n,f,bg])=>({i,n,f,bg}));
 $('#mgrid').innerHTML=GAMES.map((g,i)=>`<button class="tile" data-i="${i}"><b>${g.i}</b>${g.n}</button>`).join('');
 document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>play(GAMES[+b.dataset.i]));
+window.MG={B,tts,later,win,each,bounce,play,say,pick,mix,IMG,CATS};document.head.appendChild(Object.assign(document.createElement('script'),{src:'/game/play.js'}));
 })();
